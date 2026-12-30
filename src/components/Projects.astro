@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import desk from '../assets/pikat-toolman.png';
 import phone from '../assets/pikat-siswa.png';
 import Checker from './Checker.astro';
-import LoanFlow from './LoanFlow.astro';
 
 const sample = `Disk Usage: 7%
 Memory Usage: 19%
@@ -12,20 +11,20 @@ Memory Usage: 19%
 
 <section id="proyek">
   <article class="in pikat">
+    <h2>PIKAT</h2>
     <div class="what">
-      <h2>PIKAT</h2>
       <p>Aplikasi peminjaman alat untuk bengkel TKJ SMKN 1 Katapang, sekolah asal saya. Siapa yang membawa router nomor 3, kapan kembalinya, dan adaptornya masih ada atau tidak? PIKAT mencatat jawabannya untuk setiap unit.</p>
+      <p>Satu unit hanya bisa masuk ke satu pinjaman aktif, dan baru bisa dipinjam lagi setelah diperiksa Toolman.</p>
       <p>Dibangun dengan Laravel, Filament, dan PostgreSQL, dijalankan lewat Docker Compose, dan dibuka ke internet lewat Cloudflare Tunnel.</p>
-      <p class="links">
-        <a href="https://pikat.reezakim.my.id">Coba demo tanpa kata sandi</a>
-        <a href="https://github.com/reezakim/pikat">Kode PIKAT</a>
-      </p>
     </div>
-    <LoanFlow />
+    <p class="links">
+      <a class="btn" href="https://pikat.reezakim.my.id" target="_blank" rel="noopener">Coba PIKAT di tab baru</a>
+      <a href="https://github.com/reezakim/pikat">Kode PIKAT</a>
+    </p>
     <figure class="shots">
-      <Image src={desk} alt="Meja Toolman di PIKAT: antrean persetujuan, permintaan tambah waktu, dan barang yang sedang dipinjam" widths={[480, 800, 1200]} sizes="(min-width: 1180px) 900px, 88vw" />
-      <Image src={phone} alt="Halaman Pinjaman saya di HP siswa, dengan status dan langkah berikutnya" widths={[200, 400]} sizes="(min-width: 900px) 250px, 32vw" />
-      <figcaption>Meja Toolman di laptop dan Pinjaman saya di HP siswa. Semua isinya data contoh.</figcaption>
+      <Image src={desk} alt="Meja Toolman di PIKAT: antrean persetujuan, permintaan tambah waktu, barang yang sedang dipinjam, dan stok menipis" widths={[480, 800, 1200]} sizes="(min-width: 1180px) 900px, 88vw" />
+      <Image src={phone} alt="Katalog PIKAT di HP siswa, dengan siluet alat dan jumlah unit yang tersedia" widths={[200, 400]} sizes="(min-width: 900px) 250px, 32vw" />
+      <figcaption>Meja Toolman di laptop dan Katalog di HP siswa. Semua isinya data contoh.</figcaption>
     </figure>
   </article>
 

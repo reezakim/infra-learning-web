@@ -6,6 +6,7 @@ import Port from './Port.astro';
 <div class="oneline" data-oneline>
   <h3>Satu baris untuk PC baru</h3>
   <p>Setiap menyiapkan PC baru, aplikasi untuk departemennya harus dipasang dan disetujui satu per satu. Karena langkahnya selalu berulang, saya membuat skrip berbasis winget yang cukup dipanggil dengan satu baris yang mudah diingat.</p>
+  <p><strong>Pemasangan per PC turun dari sekitar 12 menit jadi 8 menit.</strong> Skripnya dipakai di sekitar 30 PC, juga oleh teman satu tim PKL saya. Angkanya perkiraan dari ingatan, dan belum termasuk pengaturan lain seperti menyalakan SMB.</p>
   <div class="apps" aria-hidden="true">
     {Array.from({ length: 5 }, (_, i) => <span style={`--n:${i}`}><Port plugged color="#ff7d1f" /></span>)}
   </div>

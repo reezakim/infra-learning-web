@@ -1,0 +1,26 @@
+---
+/** The PKL script as a picture: one press plugs in every app, one after another. */
+import Port from './Port.astro';
+---
+
+<div class="oneline" data-oneline>
+  <h3>Satu baris untuk PC baru</h3>
+  <p>Setiap menyiapkan PC baru, aplikasi untuk departemennya harus dipasang dan disetujui satu per satu. Karena langkahnya selalu berulang, saya membuat skrip berbasis winget yang cukup dipanggil dengan satu baris yang mudah diingat.</p>
+  <div class="apps" aria-hidden="true">
+    {Array.from({ length: 5 }, (_, i) => <span style={`--n:${i}`}><Port plugged color="#ff7d1f" /></span>)}
+  </div>
+  <p class="only-js tray"><button class="btn" type="button">Jalankan satu baris</button></p>
+  <p class="st" role="status">Ilustrasi: satu port mewakili satu aplikasi.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-oneline]').forEach((box) => {
+    const button = box.querySelector('button')!;
+    const status = box.querySelector('[role=status]')!;
+    button.addEventListener('click', () => {
+      const done = box.classList.toggle('done');
+      button.textContent = done ? 'Ulangi dengan PC lain' : 'Jalankan satu baris';
+      status.textContent = done ? 'Semua aplikasi terpasang dari satu perintah.' : 'Ilustrasi: satu port mewakili satu aplikasi.';
+    });
+  });
+</script>

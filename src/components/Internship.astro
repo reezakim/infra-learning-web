@@ -1,6 +1,7 @@
 ---
 /** PKL as a row of network ports: opening one plugs its cable in. Works without JavaScript. */
 import { internship } from '../data/internship';
+import OneLine from './OneLine.astro';
 import Port from './Port.astro';
 ---
 
@@ -9,9 +10,11 @@ import Port from './Port.astro';
     <div class="what">
       <h2>PKL di {internship.place}</h2>
       <p><strong>{internship.role}, {internship.period}, {internship.city}.</strong></p>
-      <p>Empat bulan membantu pengguna di berbagai departemen. Buka satu port untuk melihat apa yang saya kerjakan.</p>
+      <p>Empat bulan membantu pengguna di berbagai departemen.</p>
+      <OneLine />
     </div>
     <div class="jobs">
+      <p>Buka satu port untuk melihat pekerjaan harian saya.</p>
       {
         internship.work.map((job, i) => (
           <details name="pkl" open={i === 0}>

@@ -1,70 +1,74 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Stripes from '../../components/Stripes.astro';
+import Meter from '../../components/Meter.astro';
+import Port from '../../components/Port.astro';
+import { PLANNED, filledSections } from '../../lib/notes';
 
-const entries = (await getCollection('learning')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-
-const CATEGORY_LABEL = {
-  linux: 'LINUX',
-  networking: 'NETWORKING',
-  docker: 'DOCKER',
-  cloud: 'CLOUD',
-};
-
-const STATUS_STYLE = {
-  featured: 'text-emerald-600 dark:text-emerald-400',
-  default: 'text-amber-600 dark:text-amber-400',
-};
+const notes = (await getCollection('learning')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const filters = [
+  { value: '', text: `Semua (${notes.length + PLANNED.length})` },
+  { value: 'ada', text: `Ditulis (${notes.length})` },
+  { value: 'rencana', text: `Rencana (${PLANNED.length})` },
+];
 ---
 
 <BaseLayout
-  title="Learning Lab // Documentation & Infrastructure Guides"
-  description="Dokumentasi lab belajar infrastruktur: Linux hardening, networking, automation, dan containerization."
+  title="Catatan belajar infrastruktur | Reza Hakim Arafah"
+  description="Catatan lab Reza Hakim Arafah tentang Linux, networking, SSH, web server, dan server hardening, lengkap dengan langkah, kendala, dan pelajarannya."
 >
-  <main class="w-full flex flex-col">
-    <!-- Section Header -->
-    <div class="border-b border-[#E0E0DC] dark:border-[#262626] px-4 sm:px-8 lg:px-12 py-10 sm:py-16 bg-white dark:bg-[#141414]">
-      <div class="max-w-4xl">
-        <span class="font-mono text-[11px] sm:text-xs text-[#ff3e00] font-semibold tracking-widest uppercase block mb-2">[LABS // KNOWLEDGE BASE]</span>
-        <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight text-neutral-900 dark:text-white mb-3 sm:mb-4">
-          Learning Lab Guides
-        </h1>
-        <p class="text-neutral-600 dark:text-neutral-400 text-xs sm:text-base leading-relaxed">
-          Dokumentasi teknis praktis mengenai administrasi Linux, networking, containerization, dan otomasi sistem.
-        </p>
+  <header class="head">
+    <div class="in">
+      <h1>Catatan belajar</h1>
+      <p>Port yang terpasang kabel sudah ditulis. Port kosong adalah topik berikutnya.</p>
+      <div class="seg only-js" id="saring" role="group" aria-label="Saring catatan">
+        {filters.map((f, i) => <button type="button" data-f={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>{f.text}</button>)}
       </div>
     </div>
-
-    <!-- Labs Grid -->
-    <div class="px-4 sm:px-8 lg:px-12 py-10 sm:py-16 bg-[#F7F7F5] dark:bg-[#0D0D0D]">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        {entries.map((entry) => (
-          <a href={`/learning/${entry.id}/`} class="border border-[#E0E0DC] dark:border-[#262626] bg-white dark:bg-[#141414] p-5 sm:p-6 hover:border-neutral-900 dark:hover:border-white transition-colors flex flex-col justify-between group">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4 font-mono text-[10px] sm:text-[11px] pb-2 border-b border-[#E0E0DC] dark:border-[#262626]">
-                <span class="text-[#ff3e00] font-bold">{CATEGORY_LABEL[entry.data.category]}</span>
-                <span class:list={[entry.data.featured ? STATUS_STYLE.featured : STATUS_STYLE.default, 'font-bold uppercase']}>
-                  {entry.data.featured ? 'FEATURED' : 'STANDARD'}
-                </span>
+  </header>
+  <Stripes from="var(--green)" to="var(--pink)" color="#0c8a4c" />
+  <main id="isi">
+    <ul id="panel" class="in">
+      {
+        notes.map((note) => (
+          <li data-s="ada">
+            <a class="slot" href={`/learning/${note.id}/`}>
+              <Port plugged />
+              <div>
+                <h2>{note.data.title}</h2>
+                <p>{note.data.goal?.gist ?? note.data.description}</p>
+                <Meter filled={filledSections(note.data)} />
               </div>
-              <h2 class="text-lg sm:text-xl font-bold uppercase text-neutral-900 dark:text-white mb-2 sm:mb-3 group-hover:text-[#ff3e00] transition-colors leading-snug">
-                {entry.data.title}
-              </h2>
-              <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed line-clamp-3">
-                {entry.data.description}
-              </p>
+            </a>
+          </li>
+        ))
+      }
+      {
+        PLANNED.map((topic) => (
+          <li data-s="rencana">
+            <div class="slot">
+              <Port />
+              <div>
+                <h2>{topic.title}</h2>
+                <p>{topic.text}</p>
+                <p class="st">Belum ditulis</p>
+              </div>
             </div>
-            
-            <div class="mt-6 pt-4 border-t border-[#E0E0DC] dark:border-[#262626] flex items-center justify-between font-mono text-[10px] sm:text-[11px]">
-              <span class="text-neutral-500">{entry.data.pubDate.toISOString().slice(0, 10)}</span>
-              <span class="font-bold text-neutral-900 dark:text-white">READ GUIDE →</span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </div>
+          </li>
+        ))
+      }
+    </ul>
   </main>
 </BaseLayout>
 
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('#saring button')];
+  const items = [...document.querySelectorAll<HTMLLIElement>('#panel li')];
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      items.forEach((item) => (item.hidden = Boolean(button.dataset.f) && item.dataset.s !== button.dataset.f));
+    }),
+  );
+</script>

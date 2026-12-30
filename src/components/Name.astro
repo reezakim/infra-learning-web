@@ -1,0 +1,21 @@
+---
+/** The name fills its column by letter width, not by size: each line has its own `font-stretch`. */
+const lines = [
+  { text: 'Reza', stretch: 149 },
+  { text: 'Hakim', stretch: 118 },
+  { text: 'Arafah', stretch: 101 },
+];
+let n = 0;
+---
+
+<h1 class="name" aria-label="Reza Hakim Arafah">
+  {
+    lines.map((line) => (
+      <span aria-hidden="true" data-w={line.stretch} style={`font-stretch:${line.stretch}%`}>
+        {[...line.text].map((letter) => (
+          <i style={`--n:${n++}`}>{letter}</i>
+        ))}
+      </span>
+    ))
+  }
+</h1>

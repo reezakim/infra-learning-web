@@ -1,130 +1,73 @@
 ---
 import '../styles/global.css';
-import Navbar from '../components/Navbar.astro';
-import Footer from '../components/Footer.astro';
+import PortNav from '../components/PortNav.astro';
 
 interface Props {
   title?: string;
   description?: string;
-  showNavbar?: boolean;
+  home?: boolean;
+  noindex?: boolean;
+  /** Extra structured data for the page, e.g. an article. */
+  schema?: Record<string, unknown>;
 }
 
 const {
   title = 'Reza Hakim Arafah | Infrastructure Engineer',
   description = 'Personal portfolio and infrastructure learning lab of Reza Hakim Arafah, exploring Linux, networking, automation, Docker, and infrastructure engineering.',
-  showNavbar = true,
+  home = false,
+  noindex = false,
+  schema,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/images/og-image.png', Astro.site).href;
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Reza Hakim Arafah',
+  jobTitle: 'Infrastructure Engineer',
+  url: 'https://reezakim.my.id/',
+  image,
+  sameAs: ['https://github.com/reezakim', 'https://instagram.com/reezakim', 'https://linkedin.com/in/rezahakim'],
+  knowsAbout: ['Linux Administration', 'Networking', 'Automation & Scripting', 'Docker', 'Infrastructure Engineering'],
+};
+// "<" is escaped so content can never close the script tag.
+const jsonLd = JSON.stringify(schema ? [person, schema] : person).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="id" class="scroll-smooth overflow-x-hidden w-full max-w-full">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalURL} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:type" content={schema ? 'article' : 'website'} />
     <meta property="og:url" content={canonicalURL} />
-    <meta
-      property="og:image"
-      content="https://reezakim.my.id/images/og-image.png"
-    />
+    <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta
-      name="twitter:image"
-      content="https://reezakim.my.id/images/og-image.png"
-    />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="twitter:image" content={image} />
+    <meta name="theme-color" content="#f6b9cf" />
     <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
     <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
-
-    <!-- Fonts — self-hosted, preload biar ga FOUC -->
-    <link
-      rel="preload"
-      href="/fonts/plus-jakarta-sans-var-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/jetbrains-mono-var-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-
-    <script is:inline type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Reza Hakim Arafah",
-        "jobTitle": "Infrastructure Engineer",
-        "url": "https://reezakim.my.id/",
-        "image": "https://reezakim.my.id/images/og-image.png",
-        "sameAs": [
-          "https://github.com/reezakim",
-          "https://instagram.com/reezakim",
-          "https://linkedin.com/in/rezahakim"
-        ],
-        "knowsAbout": [
-          "Linux Administration",
-          "Networking",
-          "Automation & Scripting",
-          "Docker",
-          "Infrastructure Engineering"
-        ]
-      }
-    </script>
+    <link rel="preload" href="/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
   </head>
-  <body
-    class="antialiased min-h-screen overflow-x-hidden w-full max-w-full bg-[#F7F7F5] dark:bg-[#0D0D0D] text-neutral-900 dark:text-neutral-100 font-sans selection:bg-[#ff3e00] selection:text-white"
-  >
-    {showNavbar && <Navbar />}
-
-    <!-- Swiss Frame 3-Column Grid Container -->
-    <div class="relative w-full max-w-full xl:max-w-[1600px] min-h-screen grid grid-cols-1 xl:grid-cols-[64px_1fr_64px] border-x-0 xl:border-x border-[#E0E0DC] dark:border-[#262626] mx-auto pt-14 lg:pt-0 overflow-x-hidden">
-      <!-- Left Rail (Sticky Swiss Framing) -->
-      <aside class="hidden xl:flex shrink-0 flex-col items-center justify-between py-12 border-r border-[#E0E0DC] dark:border-[#262626] select-none pointer-events-none sticky top-0 h-screen overflow-hidden">
-        <div class="font-mono text-[10px] tracking-[0.25em] uppercase text-neutral-400 dark:text-neutral-500 [writing-mode:vertical-lr] rotate-180">
-          REZA HAKIM ARAFAH
-        </div>
-        <div class="w-1.5 h-1.5 bg-[#ff3e00]"></div>
-        <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-neutral-400 dark:text-neutral-500 [writing-mode:vertical-lr] rotate-180">
-          BANDUNG, ID
-        </div>
-      </aside>
-
-      <!-- Center Main Content -->
-      <div class="w-full min-w-0 max-w-full flex flex-col justify-between overflow-x-hidden">
-        <div class="w-full">
-          <slot />
-        </div>
-        <Footer />
-      </div>
-
-      <!-- Right Rail (Sticky Swiss Metrics/Nav indicator) -->
-      <aside class="hidden xl:flex shrink-0 flex-col items-center justify-center py-12 border-l border-[#E0E0DC] dark:border-[#262626] select-none sticky top-0 h-screen overflow-hidden">
-        <nav aria-label="Quick Rail Navigation" class="flex flex-col gap-6 font-mono text-[10px] tracking-[0.2em] uppercase text-neutral-500 dark:text-neutral-400 [writing-mode:vertical-lr]">
-          <a href="/#home" class="hover:text-[#ff3e00] dark:hover:text-[#ff3e00] transition-colors">HOME</a>
-          <a href="/learning/" class="hover:text-[#ff3e00] dark:hover:text-[#ff3e00] transition-colors">LABS</a>
-          <a href="/#about" class="hover:text-[#ff3e00] dark:hover:text-[#ff3e00] transition-colors">ABOUT</a>
-          <a href="/#contact" class="hover:text-[#ff3e00] dark:hover:text-[#ff3e00] transition-colors">CONTACT</a>
-        </nav>
-      </aside>
-    </div>
-
-    <script is:inline src="/js/main.js"></script>
+  <body>
+    <a class="skip" href="#isi">Lewati ke isi</a>
+    <slot />
+    <PortNav home={home} />
   </body>
 </html>

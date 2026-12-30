@@ -1,0 +1,165 @@
+---
+/** Lab steps as switch ports: choosing a port moves the patch cable and types the command. */
+interface Props { steps: { title: string; why: string; code: string }[] }
+const { steps } = Astro.props;
+---
+
+<div class="patch">
+  <div class="switch" role="tablist" aria-label="Langkah lab">
+    {
+      steps.map((step, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`lab-tab-${i}`}
+          aria-controls={`lab-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          aria-label={`Langkah ${i + 1}, ${step.title}`}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          <span>{i + 1}</span>
+          <svg viewBox="0 0 60 50" aria-hidden="true">
+            <path d="M3 47V17h11V9h32v8h11v30z" fill="#2a0f1c" />
+            <path d="M15 47V34M22.500 47V34M30 47V34M37.500 47V34M45 47V34" stroke="#e8b93c" stroke-width="3.500" />
+          </svg>
+        </button>
+      ))
+    }
+  </div>
+  <svg class="cord" aria-hidden="true"><path /><path /><g><rect x="-17" y="-20" width="34" height="34" rx="4" /><path d="M-9-19v11M-3-19v11M3-19v11M9-19v11" /></g></svg>
+  <div class="panels">
+    {
+      steps.map((step, i) => (
+        <div class:list={['panel', { on: i === 0 }]} role="tabpanel" id={`lab-panel-${i}`} aria-labelledby={`lab-tab-${i}`}>
+          <h3>{step.title}</h3>
+          <p>{step.why}</p>
+          <pre><code>{step.code}</code></pre>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { onScreen, still } from '../scripts/wires';
+
+  document.querySelectorAll<HTMLElement>('.patch').forEach((patch) => {
+    const tabs = [...patch.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...patch.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    const cord = patch.querySelector<SVGElement>('.cord')!;
+    const [outline, core] = cord.querySelectorAll('path');
+    const head = cord.querySelector('g')!;
+    const text = panels.map((panel) => panel.querySelector('code')!.textContent ?? '');
+    let open = 0;
+    let x = 0;
+    let y = 60;
+    let speed = 0;
+    let frame = 0;
+    let timer = 0;
+    let goal = { x: 0, y: 0, toX: 0, toY: 0 };
+    let beside = false;
+
+    const measure = () => {
+      const box = patch.getBoundingClientRect();
+      const port = tabs[open].getBoundingClientRect();
+      const panel = panels[open].getBoundingClientRect();
+      beside = panel.left > tabs[tabs.length - 1].getBoundingClientRect().right;
+      goal = {
+        x: port.left + port.width / 2 - box.left,
+        y: port.bottom - box.top - 8,
+        toX: beside ? panel.left - box.left : panel.right - 54 - box.left,
+        toY: beside ? panel.top - box.top + panel.height * 0.8 : panel.top - box.top + 4,
+      };
+    };
+    const draw = () => {
+      const sag = Math.max(54, (goal.toY - y) * 0.9) + Math.abs(speed) * 1.6;
+      const into = beside ? `${goal.toX - 150} ${goal.toY}` : `${goal.toX} ${goal.toY - sag}`;
+      const d = `M${x} ${y}C${x - speed * 1.5} ${y + sag} ${into} ${goal.toX} ${goal.toY}`;
+      outline.setAttribute('d', d);
+      core.setAttribute('d', d);
+      head.setAttribute('transform', `translate(${x} ${y}) rotate(${Math.max(-24, Math.min(24, speed * 0.9))})`);
+    };
+    const tick = () => {
+      frame = 0;
+      speed = (speed + (goal.x - x) * 0.09) * 0.74;
+      x += speed;
+      // The plug drops out of the port while it travels, then clicks back in.
+      const lift = Math.min(1, Math.abs(goal.x - x) / 40);
+      y += (goal.y + lift * 34 - y) * 0.34;
+      const moving = Math.abs(speed) > 0.05 || Math.abs(goal.y - y) > 0.3;
+      if (!moving) {
+        x = goal.x;
+        y = goal.y;
+        speed = 0;
+      }
+      draw();
+      if (moving) frame = requestAnimationFrame(tick);
+    };
+    const type = (n: number) => {
+      clearInterval(timer);
+      panels.forEach((panel, i) => (panel.querySelector('code')!.textContent = text[i]));
+      if (still) return;
+      const code = panels[n].querySelector('code')!;
+      const rest = document.createElement('span');
+      rest.style.opacity = '0';
+      const shown = document.createTextNode('');
+      code.replaceChildren(shown, rest);
+      let count = 0;
+      const pace = Math.max(1, Math.round(text[n].length / 45));
+      const write = () => {
+        count += pace;
+        shown.data = text[n].slice(0, count);
+        rest.textContent = text[n].slice(count);
+        if (count >= text[n].length) clearInterval(timer);
+      };
+      write();
+      timer = window.setInterval(write, 18);
+    };
+    const show = (n: number) => {
+      open = n;
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === n));
+        tab.classList.toggle('lit', i <= n);
+        tab.tabIndex = i === n ? 0 : -1;
+      });
+      panels.forEach((panel, i) => panel.classList.toggle('on', i === n));
+      measure();
+      if (still) {
+        x = goal.x;
+        y = goal.y;
+        draw();
+      } else frame ||= requestAnimationFrame(tick);
+      type(n);
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(i));
+      tab.addEventListener('keydown', (event) => {
+        const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!move) return;
+        event.preventDefault();
+        const n = (i + move + tabs.length) % tabs.length;
+        show(n);
+        tabs[n].focus();
+      });
+    });
+    new ResizeObserver(() => {
+      measure();
+      x = goal.x;
+      y = goal.y;
+      draw();
+    }).observe(patch);
+    let first = true;
+    onScreen(
+      patch,
+      (now) => {
+        if (!now || !first) return;
+        first = false;
+        measure();
+        x = beside ? goal.x - 90 : goal.toX;
+        y = goal.y + 60;
+        show(0);
+      },
+      '-25%',
+    );
+  });
+</script>

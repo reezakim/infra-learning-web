@@ -1,0 +1,66 @@
+---
+/** Contact links, each wired into the cabinet in the second photo. */
+import { Image } from 'astro:assets';
+import cabinet from '../assets/kabinet-dinding.webp';
+import reza from '../assets/reza-dinding.webp';
+
+const links = [
+  { name: 'GitHub', user: 'reezakim', href: 'https://github.com/reezakim', color: '#ff7d1f' },
+  { name: 'LinkedIn', user: 'rezahakim', href: 'https://linkedin.com/in/rezahakim', color: '#1f5fe0' },
+  { name: 'Instagram', user: 'reezakim', href: 'https://instagram.com/reezakim', color: '#0c8a4c' },
+];
+const photo = { widths: [300, 600], sizes: '(min-width: 900px) 330px, 230px', loading: 'lazy' as const };
+---
+
+<div class="uplink">
+  <ul class="go">
+    {links.map((link) => <li><a href={link.href} rel="me">{link.name} <span>{link.user}</span></a></li>)}
+  </ul>
+  <div class="wall">
+    <Image src={cabinet} alt="" {...photo} />
+  </div>
+  <svg class="lines" aria-hidden="true">
+    {links.map((link) => <g style={`--c:${link.color}`}><path /><path /><path /></g>)}
+  </svg>
+  <div class="wall">
+    <Image src={reza} alt="Reza memeriksa perangkat di kabinet jaringan" {...photo} />
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.uplink').forEach((root) => {
+    const links = [...root.querySelectorAll<HTMLElement>('.go a')];
+    const wall = root.querySelector<HTMLElement>('.wall')!;
+    const groups = [...root.querySelectorAll<SVGGElement>('.lines g')];
+    const layout = () => {
+      const box = root.getBoundingClientRect();
+      const photo = wall.getBoundingClientRect();
+      const beside = photo.left > links[0].getBoundingClientRect().right - 10;
+      links.forEach((link, i) => {
+        const row = link.getBoundingClientRect();
+        // Artwork is 300 x 670 units; the cables end in the free part of the cabinet.
+        const x2 = photo.left - box.left + ((236 - i * 9) / 300) * photo.width;
+        const y2 = photo.top - box.top + ((112 + i * 26) / 670) * photo.height;
+        const x1 = beside ? row.right - box.left + 16 : box.width - 12 - i * 24;
+        const y1 = beside ? row.top - box.top + row.height / 2 : row.top - box.top + row.height / 2;
+        const d = beside
+          ? `M${x1} ${y1}C${x1 + 150} ${y1 + 70 - i * 60} ${x2 - 150} ${y2 + 40 - i * 40} ${x2} ${y2}`
+          : `M${x1} ${y1}C${x1} ${y1 + 130} ${x1 + 6} ${y2} ${x2} ${y2}`;
+        groups[i].querySelectorAll('path').forEach((path) => path.setAttribute('d', d));
+        const light = groups[i].lastElementChild as SVGPathElement;
+        const length = light.getTotalLength();
+        light.style.setProperty('--len', String(length));
+      });
+    };
+    links.forEach((link, i) => {
+      const on = () => groups[i].classList.add('hot');
+      const off = () => groups[i].classList.remove('hot');
+      link.addEventListener('pointerenter', on);
+      link.addEventListener('focus', on);
+      link.addEventListener('pointerleave', off);
+      link.addEventListener('blur', off);
+    });
+    new ResizeObserver(layout).observe(root);
+    document.fonts?.ready.then(layout);
+  });
+</script>

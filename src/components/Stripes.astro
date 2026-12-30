@@ -1,0 +1,9 @@
+---
+/** Wires that slide in from the side between two sections. The last one has the next section's colour. */
+interface Props { from: string; to: string; color: string; reverse?: boolean }
+const { from, to, color, reverse = false } = Astro.props;
+---
+
+<div class:list={['stripes', { reverse }]} style={`--from:${from};--to:${to};--c:${color}`} aria-hidden="true">
+  <i class="s"></i><i></i><i class="s"></i><i></i>
+</div>

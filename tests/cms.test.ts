@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
-import { adminEmail } from '../src/lib/access.ts';
+import { adminEmail, missingSettings } from '../src/lib/access.ts';
 import { renderBody } from '../src/lib/markdown.ts';
 import { checkDraft, filledFlags, readDraft, toSlug, type Draft } from '../src/lib/note.ts';
 
@@ -84,5 +84,7 @@ test('Access tokens: only the owner, for this app, still valid, signed by Cloudf
   assert.equal(await ask({ exp: '-1m' }), null);
   assert.equal(await ask({ key: other.privateKey }), null);
   assert.equal(await ask({}, { ...config(), ADMIN_EMAIL: '' }), null);
+  assert.equal(await ask({}, { ACCESS_TEAM: ` ${team}/ `, ACCESS_AUD: 'aud\n', ADMIN_EMAIL: ' owner@example.com ' }), 'owner@example.com');
+  assert.deepEqual(missingSettings({ ACCESS_TEAM: team, ACCESS_AUD: ' ' }), ['ACCESS_AUD', 'ADMIN_EMAIL']);
   assert.equal(await adminEmail(new Request('http://x/admin/'), config()), null);
 });

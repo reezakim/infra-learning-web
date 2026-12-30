@@ -11,6 +11,10 @@ export default defineConfig({
     // Must match the Worker name in the Cloudflare dashboard.
     name: 'infra-learning-web',
     compatibilityDate: '2026-12-01',
+    // The site lives on reezakim.my.id. Same as the dashboard: a deploy stops when these two differ from it.
+    workersDev: false,
+    // Each branch still gets its own preview address.
+    previewUrls: true,
     assets: {
       // Serves src/pages/404.astro for unknown addresses.
       notFoundHandling: '404-page',
@@ -18,7 +22,8 @@ export default defineConfig({
       runWorkerFirst: ['/admin', '/admin/*', '/learning', '/learning/*', '!/learning/linux/*', '/sitemap-catatan.xml'],
     },
     env: {
-      DB: bindings.d1({ id: DATABASE_ID, name: 'catatan' }),
+      // Only the ID: with a name here, deploys stop because the dashboard doesn't report names back.
+      DB: bindings.d1({ id: DATABASE_ID }),
       // Online, these three are Secrets in the dashboard (Settings > Variables and Secrets). Declaring them here
       // too would block the first deploy: the dashboard only accepts Secrets once a Worker with code is live.
       ...(!online && {

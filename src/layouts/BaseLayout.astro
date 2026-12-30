@@ -13,7 +13,7 @@ interface Props {
 
 const {
   title = 'Reza Hakim Arafah | Infrastructure Engineer',
-  description = 'Personal portfolio and infrastructure learning lab of Reza Hakim Arafah, exploring Linux, networking, automation, Docker, and infrastructure engineering.',
+  description = 'Portofolio Reza Hakim Arafah, mahasiswa Informatika di Bandung: aplikasi PIKAT, PKL IT Support, sertifikat Linux dan jaringan, serta catatan lab server.',
   home = false,
   noindex = false,
   schema,
@@ -22,6 +22,7 @@ const {
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const image = new URL('/images/og-image.png', Astro.site).href;
 
+// Keep this to facts the homepage also shows.
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -30,7 +31,8 @@ const person = {
   url: 'https://reezakim.my.id/',
   image,
   sameAs: ['https://github.com/reezakim', 'https://instagram.com/reezakim', 'https://linkedin.com/in/rezahakim'],
-  knowsAbout: ['Linux Administration', 'Networking', 'Automation & Scripting', 'Docker', 'Infrastructure Engineering'],
+  alumniOf: { '@type': 'HighSchool', name: 'SMKN 1 Katapang' },
+  knowsAbout: ['Linux', 'Jaringan komputer', 'Docker', 'Bash', 'Otomasi server'],
 };
 // "<" is escaped so content can never close the script tag.
 const jsonLd = JSON.stringify(schema ? [person, schema] : person).replace(/</g, '\\u003c');

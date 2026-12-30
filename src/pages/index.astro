@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Checker from '../components/Checker.astro';
 import Crimp from '../components/Crimp.astro';
@@ -9,10 +8,9 @@ import Patch from '../components/Patch.astro';
 import Stripes from '../components/Stripes.astro';
 import Uplink from '../components/Uplink.astro';
 import cabinet from '../assets/kabinet-atas.webp';
+import { lab } from '../data/lab';
 import reza from '../assets/reza-atas.webp';
 
-const notes = (await getCollection('learning')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const note = notes[0];
 const photo = { widths: [480, 780, 1160], sizes: '(min-width: 900px) 56vw, 104vw', loading: 'eager' as const };
 ---
 
@@ -36,11 +34,11 @@ const photo = { widths: [480, 780, 1160], sizes: '(min-width: 900px) 56vw, 104vw
     <Stripes from="var(--peach)" to="var(--green)" color="#0c8a4c" />
     <section id="lab">
       <div class="in">
-        <h2>Lab: {note.data.title.toLowerCase()}</h2>
-        <p>{note.data.description}</p>
-        <Patch steps={note.data.steps?.items ?? []} />
+        <h2>Lab: {lab.title.toLowerCase()}</h2>
+        <p>{lab.description}</p>
+        <Patch steps={lab.steps} />
         <p class="links">
-          <a href={`/learning/${note.id}/`}>Baca catatan lengkapnya</a>
+          <a href={lab.href}>Baca catatan lengkapnya</a>
           <a href="/learning/">Semua catatan belajar</a>
         </p>
       </div>

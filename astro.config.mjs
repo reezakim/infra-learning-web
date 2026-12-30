@@ -9,5 +9,5 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'compile' }),
   // Admin login goes through Cloudflare Access, so no session store is needed.
   session: false,
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/admin') })],
 });

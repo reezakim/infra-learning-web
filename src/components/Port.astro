@@ -1,6 +1,6 @@
 ---
-interface Props { plugged?: boolean }
-const { plugged = false } = Astro.props;
+interface Props { plugged?: boolean; color?: string }
+const { plugged = false, color = '#0c8a4c' } = Astro.props;
 ---
 
 <svg class="port" viewBox="0 0 96 84" aria-hidden="true">
@@ -11,7 +11,7 @@ const { plugged = false } = Astro.props;
     plugged && (
       <g class="plug">
         <path d="M48 60V120" stroke="#2a0f1c" stroke-width="25" />
-        <path d="M48 60V120" stroke="#0c8a4c" stroke-width="19" />
+        <path d="M48 60V120" stroke={color} stroke-width="19" />
         <path d="M42 74V120" stroke="#fff" stroke-opacity=".55" stroke-width="3" />
         <rect x="26" y="32" width="44" height="36" rx="4" fill="#fbe3ec" stroke="#2a0f1c" stroke-width="3" />
         <path d="M34 33v11M41 33v11M48 33v11M55 33v11M62 33v11" stroke="#e8b93c" stroke-width="4" />

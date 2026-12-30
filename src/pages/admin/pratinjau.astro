@@ -1,0 +1,21 @@
+---
+import NoteView from '../../components/NoteView.astro';
+import { renderBody } from '../../lib/markdown';
+import { checkDraft, readDraft } from '../../lib/note';
+
+export const prerender = false;
+
+if (Astro.request.method !== 'POST') return Astro.redirect('/admin/');
+const draft = readDraft(await Astro.request.formData());
+const { form: tooLong } = checkDraft(draft, 'draf');
+if (tooLong) return new Response(tooLong, { status: 422 });
+---
+
+<NoteView
+  title={draft.title || 'Tanpa judul'}
+  description={draft.description}
+  accent={draft.accent}
+  html={renderBody(draft.body)}
+  publishedAt={null}
+  preview
+/>

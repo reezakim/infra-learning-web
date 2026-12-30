@@ -1,5 +1,5 @@
 ---
-/** Contact links, each wired into the cabinet in the second photo. */
+/** Contact links, each wired into the cabinet Reza is working in. */
 import { Image } from 'astro:assets';
 import cabinet from '../assets/kabinet-dinding.webp';
 import reza from '../assets/reza-dinding.webp';
@@ -9,7 +9,7 @@ const links = [
   { name: 'LinkedIn', user: 'rezahakim', href: 'https://linkedin.com/in/rezahakim', color: '#1f5fe0' },
   { name: 'Instagram', user: 'reezakim', href: 'https://instagram.com/reezakim', color: '#0c8a4c' },
 ];
-const photo = { widths: [300, 600], sizes: '(min-width: 900px) 330px, 230px', loading: 'lazy' as const };
+const photo = { widths: [300, 450, 830], sizes: '(min-width: 900px) 430px, 290px', loading: 'lazy' as const };
 ---
 
 <div class="uplink">
@@ -23,7 +23,7 @@ const photo = { widths: [300, 600], sizes: '(min-width: 900px) 330px, 230px', lo
     {links.map((link) => <g style={`--c:${link.color}`}><path /><path /><path /></g>)}
   </svg>
   <div class="wall">
-    <Image src={reza} alt="Reza memeriksa perangkat di kabinet jaringan" {...photo} />
+    <Image src={reza} alt="Reza dari belakang, memasang kabel di kabinet jaringan" {...photo} />
   </div>
 </div>
 
@@ -38,13 +38,13 @@ const photo = { widths: [300, 600], sizes: '(min-width: 900px) 330px, 230px', lo
       const beside = photo.left > links[0].getBoundingClientRect().right - 10;
       links.forEach((link, i) => {
         const row = link.getBoundingClientRect();
-        // Artwork is 300 x 670 units; the cables end in the free part of the cabinet.
-        const x2 = photo.left - box.left + ((236 - i * 9) / 300) * photo.width;
-        const y2 = photo.top - box.top + ((112 + i * 26) / 670) * photo.height;
+        // Artwork is 830 x 1324 units; the cables end in the panel left of Reza's head.
+        const x2 = photo.left - box.left + ((300 + i * 34) / 830) * photo.width;
+        const y2 = photo.top - box.top + ((350 + i * 34) / 1324) * photo.height;
         const x1 = beside ? row.right - box.left + 16 : box.width - 12 - i * 24;
         const y1 = beside ? row.top - box.top + row.height / 2 : row.top - box.top + row.height / 2;
         const d = beside
-          ? `M${x1} ${y1}C${x1 + 150} ${y1 + 70 - i * 60} ${x2 - 150} ${y2 + 40 - i * 40} ${x2} ${y2}`
+          ? `M${x1} ${y1}C${x1 + 150} ${y1 + 10} ${x2 - 190} ${y2} ${x2} ${y2}`
           : `M${x1} ${y1}C${x1} ${y1 + 130} ${x1 + 6} ${y2} ${x2} ${y2}`;
         groups[i].querySelectorAll('path').forEach((path) => path.setAttribute('d', d));
         const light = groups[i].lastElementChild as SVGPathElement;

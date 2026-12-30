@@ -1,10 +1,12 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Checker from '../components/Checker.astro';
+import Certificates from '../components/Certificates.astro';
 import Crimp from '../components/Crimp.astro';
+import Internship from '../components/Internship.astro';
 import Name from '../components/Name.astro';
 import Patch from '../components/Patch.astro';
+import Projects from '../components/Projects.astro';
 import Stripes from '../components/Stripes.astro';
 import Uplink from '../components/Uplink.astro';
 import cabinet from '../assets/kabinet-atas.webp';
@@ -31,7 +33,11 @@ const photo = { widths: [480, 780, 1160], sizes: '(min-width: 900px) 56vw, 104vw
   <main id="isi">
     <Crimp />
 
-    <Stripes from="var(--peach)" to="var(--green)" color="#0c8a4c" />
+    <Stripes from="var(--peach)" to="#fff" color="var(--orange)" reverse />
+    <Internship />
+    <Certificates />
+
+    <Stripes from="#fff" to="var(--green)" color="#0c8a4c" />
     <section id="lab">
       <div class="in">
         <h2>Lab: {lab.title.toLowerCase()}</h2>
@@ -45,16 +51,7 @@ const photo = { widths: [480, 780, 1160], sizes: '(min-width: 900px) 56vw, 104vw
     </section>
 
     <Stripes from="var(--green)" to="var(--blue)" color="#1f5fe0" reverse />
-    <section id="proyek">
-      <div class="in">
-        <div class="what">
-          <h2>Healthcheck</h2>
-          <p>Perkakas untuk memantau dan memvalidasi kesehatan server serta layanan secara otomatis.</p>
-          <p><strong>Masih dikembangkan.</strong> Coba cabut salah satu kabel untuk melihat idenya.</p>
-        </div>
-        <Checker />
-      </div>
-    </section>
+    <Projects />
 
     <Stripes from="var(--blue)" to="var(--brown)" color="#7a4424" />
     <section id="kontak">

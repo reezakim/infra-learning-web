@@ -1,0 +1,37 @@
+---
+/** Badges clipped to one cable. They swing while the page scrolls past. */
+import { Image } from 'astro:assets';
+import { certificates } from '../data/certificates';
+---
+
+<section id="sertifikat">
+  <div class="in">
+    <h2>Sertifikat</h2>
+    <ul class="hang">
+      {
+        certificates.map((cert) => (
+          <li>
+            <div class="tag">
+              {cert.badge ? (
+                <Image src={cert.badge} alt="" width={160} densities={[1, 2]} />
+              ) : (
+                <svg viewBox="0 0 160 160" aria-hidden="true">
+                  <rect x="16" y="26" width="128" height="104" rx="6" fill="#fff" stroke="#2a0f1c" stroke-width="5" />
+                  <path d="M34 52h66M34 70h92M34 88h50" stroke="#2a0f1c" stroke-width="7" />
+                  <path d="M104 108v36l11-9 11 9v-36z" fill="#ff7d1f" stroke="#2a0f1c" stroke-width="4" />
+                  <circle cx="115" cy="103" r="15" fill="#e8b93c" stroke="#2a0f1c" stroke-width="5" />
+                </svg>
+              )}
+            </div>
+            <div class="what">
+              <h3>{cert.name}</h3>
+              <p><strong>{cert.issuer}, {cert.date}</strong></p>
+              <p>{cert.text}</p>
+              {cert.href && <p class="links"><a href={cert.href} aria-label={`Cek ${cert.name} di Credly`}>Cek di Credly</a></p>}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

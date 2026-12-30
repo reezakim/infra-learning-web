@@ -18,29 +18,19 @@ const inLab = Astro.url.pathname.startsWith('/learning');
 </nav>
 
 <script>
-  // Moves the plug to the port of the section on screen and slides the twisted pairs.
+  // Moves the plug to the port of the section on screen.
   const jack = document.getElementById('jack');
   if (jack) {
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.ports a')];
     const sections = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
-    const pairs = [...document.querySelectorAll<HTMLElement>('.pair')];
     let queued = 0;
     const update = () => {
       queued = 0;
-      const height = innerHeight;
-      const tops = pairs.map((pair) => pair.getBoundingClientRect().top);
-      let on = sections.reduce((last, s, i) => (s.getBoundingClientRect().top < height * 0.5 ? i : last), -1);
-      if (scrollY + height > document.documentElement.scrollHeight - 8) on = links.length - 1;
+      let on = sections.reduce((last, s, i) => (s.getBoundingClientRect().top < innerHeight * 0.5 ? i : last), -1);
+      if (scrollY + innerHeight > document.documentElement.scrollHeight - 8) on = links.length - 1;
       links.forEach((a, i) => (i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       jack.style.opacity = on < 0 ? '0' : '1';
       jack.style.transform = on < 0 ? 'translateY(-24px)' : `translateX(calc(${on} * (100% + 6px)))`;
-      if (still) return;
-      pairs.forEach((pair, i) => {
-        if (tops[i] < -80 || tops[i] > height + 80) return;
-        const x = (i % 2 ? 1 : -1) * (tops[i] - height / 2) * 0.5;
-        (pair.firstElementChild as SVGElement).style.transform = `translate3d(${x}px,0,0)`;
-      });
     };
     addEventListener('scroll', () => (queued ||= requestAnimationFrame(update)), { passive: true });
     addEventListener('resize', update);

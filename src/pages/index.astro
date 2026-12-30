@@ -2,84 +2,43 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CableGame from '../components/CableGame.astro';
-import Pair from '../components/Pair.astro';
-import Pins from '../components/Pins.astro';
-import photoRack from '../assets/hero-image2.webp';
-import photoCabinet from '../assets/hero-image1.webp';
+import Checker from '../components/Checker.astro';
+import Crimp from '../components/Crimp.astro';
+import Name from '../components/Name.astro';
+import Patch from '../components/Patch.astro';
+import Stripes from '../components/Stripes.astro';
+import Uplink from '../components/Uplink.astro';
+import cabinet from '../assets/kabinet-atas.webp';
+import reza from '../assets/reza-atas.webp';
 
 const notes = (await getCollection('learning')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const note = notes[0];
-const steps = note.data.steps?.items ?? [];
+const photo = { widths: [480, 780, 1160], sizes: '(min-width: 900px) 56vw, 104vw', loading: 'eager' as const };
 ---
 
 <BaseLayout home>
   <header class="hero">
-    <div class="in">
-      <h1>Reza Hakim Arafah</h1>
-      <Image
-        class="face"
-        src={photoRack}
-        alt="Reza merapikan kabel di dalam kabinet jaringan"
-        widths={[240, 480, 600]}
-        sizes="(min-width: 800px) 300px, 116px"
-        loading="eager"
-        fetchpriority="high"
-      />
-      <div class="intro">
-        <p class="role">Infrastructure Engineer, mahasiswa Informatika di Bandung.</p>
-        <p>Belajar infrastruktur dari kabelnya dulu, baru ke server.</p>
-        <p class="only-js">Coba: ubah susunan T568A ini jadi T568B dengan menukar dua pasang urat.</p>
-      </div>
-      <CableGame />
+    <Name />
+    <div class="intro">
+      <p class="role">Infrastructure Engineer, mahasiswa Informatika di Bandung.</p>
+      <p>Belajar infrastruktur dari kabelnya dulu, baru ke server.</p>
+    </div>
+    <div class="figure">
+      <Image class="cabinet" src={cabinet} alt="" {...photo} />
+      <canvas aria-hidden="true"></canvas>
+      <Image class="me" src={reza} alt="Reza merapikan kabel di dalam kabinet jaringan" fetchpriority="high" {...photo} />
     </div>
   </header>
 
   <main id="isi">
-    <Pair color="#ff7d1f" />
-    <section id="tentang">
-      <div class="in">
-        <h2>Dari TKJ ke Informatika</h2>
-        <div class="story">
-          <p>
-            Latar belakang saya Teknik Komputer &amp; Jaringan. Sekarang saya kuliah Informatika dan berbasis di Bandung. Pengalaman praktis di jaringan membawa
-            saya mendalami Linux, arsitektur server, dan otomasi.
-          </p>
-          <p>Tujuan saya menjadi infrastructure engineer yang bisa merancang, mengoperasikan, dan mengotomasi sistem yang andal.</p>
-          <p><strong>Yang saya pakai dan pelajari:</strong> Linux, Nginx, TCP/IP, DNS, Bash, Python, Docker, dan VMware.</p>
-        </div>
-        <Image
-          class="photo"
-          src={photoCabinet}
-          alt="Reza memeriksa kabinet jaringan di dinding, memakai seragam Computer Network Engineering"
-          widths={[360, 600]}
-          sizes="(min-width: 800px) 420px, calc(100vw - 36px)"
-          loading="lazy"
-        />
-        <ul class="ways">
-          <li><h3>Paham dasarnya dulu</h3><p>Saya cari tahu cara sistem bekerja di tingkat bawah sebelum mengandalkan tools.</p></li>
-          <li><h3>Pecah masalahnya</h3><p>Masalah saya bagi jadi bagian kecil, cari akarnya, lalu uji solusinya bertahap.</p></li>
-          <li><h3>Catat semuanya</h3><p>Proses dan temuan saya dokumentasikan supaya bisa diulang tanpa mulai dari nol.</p></li>
-        </ul>
-      </div>
-    </section>
+    <Crimp />
 
-    <Pair color="#0c6b3d" />
+    <Stripes from="var(--peach)" to="var(--green)" color="#0c8a4c" />
     <section id="lab">
       <div class="in">
         <h2>Lab: {note.data.title.toLowerCase()}</h2>
         <p>{note.data.description}</p>
-        <Pins id="lab" label="Langkah lab" pins={steps.map((step, i) => ({ text: String(i + 1), label: `Langkah ${i + 1}, ${step.title}` }))}>
-          {
-            steps.map((step, i) => (
-              <div class:list={['panel', { on: i === 0 }]} role="tabpanel" id={`lab-panel-${i}`} aria-labelledby={`lab-tab-${i}`}>
-                <h3>{step.title}</h3>
-                <p>{step.why}</p>
-                <pre><code>{step.code}</code></pre>
-              </div>
-            ))
-          }
-        </Pins>
+        <Patch steps={note.data.steps?.items ?? []} />
         <p class="links">
           <a href={`/learning/${note.id}/`}>Baca catatan lengkapnya</a>
           <a href="/learning/">Semua catatan belajar</a>
@@ -87,25 +46,28 @@ const steps = note.data.steps?.items ?? [];
       </div>
     </section>
 
-    <Pair color="#1a4fc0" />
+    <Stripes from="var(--green)" to="var(--blue)" color="#1f5fe0" reverse />
     <section id="proyek">
       <div class="in">
-        <h2>Healthcheck</h2>
-        <p>Perkakas untuk memantau dan memvalidasi kesehatan server serta layanan secara otomatis.</p>
-        <p><strong>Status: masih dikembangkan.</strong> Catatan proses dan kodenya akan tampil di sini.</p>
+        <div class="what">
+          <h2>Healthcheck</h2>
+          <p>Perkakas untuk memantau dan memvalidasi kesehatan server serta layanan secara otomatis.</p>
+          <p><strong>Masih dikembangkan.</strong> Coba cabut salah satu kabel untuk melihat idenya.</p>
+        </div>
+        <Checker />
       </div>
     </section>
 
-    <Pair color="#69391d" />
+    <Stripes from="var(--blue)" to="var(--brown)" color="#7a4424" />
     <section id="kontak">
       <div class="in">
         <h2>Sambungkan ke saya</h2>
-        <ul class="go">
-          <li><a href="https://github.com/reezakim" rel="me">GitHub <span>reezakim</span></a></li>
-          <li><a href="https://linkedin.com/in/rezahakim" rel="me">LinkedIn <span>rezahakim</span></a></li>
-          <li><a href="https://instagram.com/reezakim" rel="me">Instagram <span>reezakim</span></a></li>
-        </ul>
+        <Uplink />
       </div>
     </section>
   </main>
 </BaseLayout>
+
+<script>
+  import '../scripts/hero';
+</script>

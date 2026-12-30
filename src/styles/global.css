@@ -1,12 +1,13 @@
 /* Gaya Kabel. Colours come from the UTP wire code: one colour always means one section. */
-@font-face{font-family:Anybody;src:url("/fonts/anybody-latin.woff2") format("woff2");font-weight:700 900;font-stretch:100% 115%;font-display:swap}
+@font-face{font-family:Anybody;src:url("/fonts/anybody-latin.woff2") format("woff2");font-weight:850;font-stretch:50% 150%;font-display:swap}
 @font-face{font-family:"Familjen Grotesk";src:url("/fonts/familjen-grotesk-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
 
-:root{color-scheme:light;--pink:#f6b9cf;--ink:#2a0f1c;--orange:#ff7d1f;--green:#0c6b3d;--blue:#1a4fc0;--brown:#69391d;--gold:#e8b93c}
+:root{color-scheme:light;--pink:#f6b9cf;--ink:#2a0f1c;--orange:#ff7d1f;--peach:#ffb27d;--green:#0c6b3d;--blue:#1a4fc0;--brown:#69391d;--gold:#e8b93c}
+@view-transition{navigation:auto}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-html:not(.js) .only-js,html:not(.js) .game,html:not(.js) .pins{display:none}
+html:not(.js) .only-js,html:not(.js) .pins{display:none}
 body{margin:0;background:var(--pink);color:var(--ink);font:17px/1.58 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,h4{font-family:Anybody,"Arial Black",sans-serif;font-weight:850;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(33px,9.6vw,76px);font-stretch:115%;letter-spacing:-.02em}
@@ -27,50 +28,141 @@ code{font:14.5px/1.65 ui-monospace,Menlo,Consolas,monospace}
 .links{display:flex;flex-wrap:wrap;gap:6px 26px}
 .links a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
 
-/* Hero */
-.hero{padding:26px 0 0}
-.hero .in{display:grid;grid-template-columns:116px minmax(0,1fr);gap:16px}
-.hero h1,.hero .game{grid-column:1/-1}
-.face{width:116px;height:154px;object-fit:cover;object-position:42% 45%;border:3px solid var(--ink);border-radius:8px}
-.intro{display:grid;gap:8px;align-content:start}
+/* Hero: the name behind, the photo in front, wires falling out of the cabinet. */
+.hero{position:relative;overflow:hidden;padding:22px 18px 0;isolation:isolate}
+.name{font-size:min((100vw - 36px)/4.1,14.5svh);line-height:.8;letter-spacing:-.02em;display:grid;justify-items:start;gap:.045em;position:relative;z-index:-1}
+.name span{display:flex;white-space:nowrap}
+.name i{font-style:normal;display:block;transition:font-stretch .25s}
+.intro{display:grid;gap:4px;padding-top:16px;max-width:330px;position:relative;z-index:3}
 .role{font-weight:700}
-html:not(.js) .hero{padding-bottom:34px}
+.figure{position:relative;width:calc(100% + 40px);margin:-34px 0 0 -4px;aspect-ratio:580/650}
+.figure img,.figure canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.figure canvas{touch-action:pan-y}
+.figure .me{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .js .name i{animation:open .8s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(var(--n)*38ms)}
+  .js .figure img{transform:translateY(60%);transition:transform .85s cubic-bezier(.16,1.1,.3,1)}
+  .js .figure .cabinet{transform:translate(46%,-30%);transition-delay:.12s}
+  .js.ready .figure img{transform:none}
+}
+@keyframes open{from{font-stretch:50%;transform:translateY(-120%)}}
 
-/* Cable game */
-#stage{position:relative;height:406px;overflow:hidden;contain:strict}
-#rig{position:absolute;inset:0;margin:auto;width:min(100%,460px)}
-#rig canvas{position:absolute;inset:0;width:100%;height:100%}
-#ends button{position:absolute;top:104px;height:160px;left:0;background:none;border:0;padding:0;touch-action:pan-y;border-radius:10px}
-#ends button[aria-pressed=true]{outline:3px dashed var(--ink);outline-offset:-3px}
-#plug{position:absolute;left:0;right:0;top:222px;height:150px;transform:translateY(34px);transition:transform .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
-#plug svg{width:100%;height:100%;display:block}
-#plug .pin{transform:translateY(-9px);transition:transform .2s}
-.ok #plug{transform:translateY(-34px)}
-.ok #plug .pin{transform:none}
-#tray{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;padding:4px 0 34px;text-align:center}
-#msg{flex:1 1 100%;max-width:none;font-weight:600;min-height:3.2em}
+/* Crimp story */
+.crimp{background:var(--peach);position:relative;height:500vh}
+.crimp-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.crimp canvas{position:absolute;inset:0;width:100%;height:100%}
+.crimp-text{position:absolute;left:18px;right:18px;bottom:88px;display:grid;align-items:start;min-height:200px}
+.crimp-step{grid-area:1/1;display:grid;gap:10px;opacity:0;transform:translateY(46px);transition:opacity .22s,transform .45s cubic-bezier(.2,1,.3,1);pointer-events:none}
+.crimp-step.past{transform:translateY(-46px)}
+.crimp-step.on{opacity:1;transform:none;pointer-events:auto}
+.crimp-step:not(.on) button{visibility:hidden}
+.crimp-step h2{font-size:clamp(30px,8.4vw,44px)}
+.crimp-msg{font-weight:600;min-height:3.2em}
+.tray{display:flex;flex-wrap:wrap;gap:10px}
+.ends button{position:absolute;left:0;background:none;border:0;padding:0;touch-action:pan-y;border-radius:10px}
+.ends button[aria-pressed=true]{outline:3px dashed var(--ink);outline-offset:-3px}
 .btn{min-height:48px;padding:0 20px;background:var(--ink);color:#fff;border:0;border-radius:6px}
 .btn:hover{text-decoration:underline;text-underline-offset:4px}
 .btn:active{transform:translateY(2px)}
 .line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+html:not(.js) .crimp{height:auto}
+html:not(.js) .crimp-stage{position:static;height:auto;padding:54px 18px}
+html:not(.js) .crimp canvas{display:none}
+html:not(.js) .crimp-text{position:static;gap:34px}
+html:not(.js) .crimp-step{grid-area:auto;opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .crimp{height:auto}
+  .crimp-stage{position:relative;height:auto;padding:54px 18px 60px}
+  .crimp-text{position:static;gap:34px}
+  .crimp-step{grid-area:auto;opacity:1;transform:none!important;pointer-events:auto}
+  .crimp-step:not(.on) button{visibility:visible}
+  .js .crimp-stage{padding-top:490px}
+  .crimp canvas{height:470px}
+}
+
+/* Wires between sections */
+/* clip, not hidden: hidden would make this box the scroller that view() measures. */
+.stripes{overflow:clip;background:linear-gradient(var(--from) 50%,var(--to) 50%)}
+.stripes i{display:block;height:30px;border:solid var(--ink);border-width:4px 0 0;background:var(--c)}
+.stripes i:last-child{border-bottom-width:4px}
+.stripes .s{background:repeating-linear-gradient(100deg,var(--c) 0 34px,#fff 34px 72px)}
+@supports(animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .stripes i{animation:slide linear both;animation-timeline:view();animation-range:entry 0% cover 34%}
+    .stripes i:nth-child(2){animation-range:entry 40% cover 46%}
+    .stripes i:nth-child(3){animation-range:entry 10% cover 40%}
+    .stripes i:nth-child(4){animation-range:entry 60% cover 52%}
+    .reverse i{--x:101%}
+  }
+}
+@keyframes slide{from{transform:translateX(var(--x,-101%))}}
 
 /* Home sections */
-.pair{height:66px;overflow:hidden;position:relative}
-.pair svg{position:absolute;left:-400px;top:0;height:66px;width:3200px;will-change:transform}
-main>section{padding:46px 0 58px}
+main>section:not(.crimp){padding:52px 0 62px}
 main>section>.in{display:grid;gap:22px}
-#tentang{background:var(--orange)}
-#lab{background:var(--green);color:#fff}
-#proyek{background:var(--blue);color:#fff}
-#kontak{background:var(--brown);color:#fff;padding-bottom:130px}
-.story{display:grid;gap:14px;align-content:start}
-.photo{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 38%;border:3px solid var(--ink);border-radius:8px}
-.ways{display:grid;gap:22px;margin:0;padding:0;list-style:none}
-.ways li{border-top:3px solid var(--ink);padding-top:12px;display:grid;gap:4px;align-content:start}
-.go{margin:0;padding:0;list-style:none}
-.go a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;border-top:2px solid #fff;font:800 clamp(22px,6vw,34px) Anybody,sans-serif;text-decoration:none}
-.go a:hover{text-decoration:underline}
-.go span{font:600 15px "Familjen Grotesk",sans-serif}
+#lab{background:var(--green);color:#fff;overflow:clip}
+#proyek{background:var(--blue);color:#fff;overflow:clip}
+#kontak{background:var(--brown);color:#fff;padding-bottom:0!important;overflow:hidden}
+
+/* Lab: switch, patch cable, panel */
+.patch{position:relative;display:grid;gap:84px;margin-top:10px}
+.switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#fbe3ec;border:4px solid var(--ink);border-radius:8px;padding:12px 12px 16px;max-width:560px}
+.switch button{border:0;background:none;padding:0;color:var(--ink);display:grid;gap:6px;justify-items:center;position:relative;border-radius:4px;min-height:84px}
+.switch span{font:850 20px Anybody,sans-serif;display:flex;align-items:center;gap:7px}
+.switch span::before{content:"";width:12px;height:8px;border:2px solid var(--ink);border-radius:2px;background:#fff}
+.switch .lit span::before{background:#0c8a4c}
+.switch svg{width:min(64px,100%);display:block}
+.switch button:hover svg{transform:translateY(2px)}
+#lab .switch :focus-visible{outline-color:var(--ink)}
+.cord{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cord>path{fill:none;stroke:var(--ink);stroke-width:21;stroke-linecap:round}
+.cord>path+path{stroke:var(--orange);stroke-width:14}
+.cord rect{fill:#fbe3ec;stroke:var(--ink);stroke-width:3.5}
+.cord g path{stroke:var(--gold);stroke-width:3.5}
+html:not(.js) :is(.switch,.cord){display:none}
+.panels{display:grid;gap:12px}
+.js .panel{grid-area:1/1;visibility:hidden}
+.js .panel.on{visibility:visible}
+#lab .panel{background:#062e1b;border:4px solid var(--ink);padding:22px 20px;border-radius:8px;display:grid;gap:12px;align-content:start}
+
+/* Project: health check */
+.what{display:grid;gap:14px;align-content:start}
+.checker{display:grid;gap:14px}
+.checker>p{font-size:15px}
+.probe{display:grid;grid-template-columns:92px minmax(0,1fr) 112px;align-items:center}
+.probe output{background:#fff;color:#0a5a34;border:4px solid var(--ink);border-radius:8px;min-height:72px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;line-height:1.2;padding:4px}
+.probe button{background:var(--pink);color:var(--ink);border:4px solid var(--ink);border-radius:8px;min-height:72px;font-family:Anybody,sans-serif;font-weight:850;font-size:18px;display:grid;place-content:center;padding:0}
+.probe button span{font:600 14px "Familjen Grotesk",sans-serif;text-decoration:underline;text-underline-offset:3px}
+.lane{height:72px;position:relative}
+.lane b{position:absolute;top:27px;height:18px;width:calc(50% + 2px);background:var(--orange);border:solid var(--ink);border-width:4px 0;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.lane b+b{right:0}
+.lane b:first-child{transform-origin:left}
+.lane b+b{transform-origin:right}
+.cut .lane b:first-child{transform:scaleX(.8) rotate(9deg)}
+.cut .lane b+b{transform:scaleX(.8) rotate(-13deg)}
+.lane i{position:absolute;inset:0;animation:ping 1.9s linear infinite var(--d) paused}
+.lane i::before{content:"";position:absolute;left:-11px;top:25px;width:22px;height:22px;border-radius:50%;background:#fff7a8;border:4px solid var(--ink)}
+.run .lane i{animation-play-state:running}
+.cut .lane i{animation-name:lost}
+.cut output{background:var(--ink);color:#ffb3a1}
+@keyframes ping{0%,6%{transform:translateX(0)}47%,53%{transform:translateX(100%)}94%,100%{transform:translateX(0)}}
+@keyframes lost{0%,6%{transform:translateX(0);opacity:1}40%{transform:translateX(38%);opacity:1}48%,100%{transform:translate(42%,34px);opacity:0}}
+
+/* Contact */
+.uplink{position:relative;display:grid;gap:26px;grid-template-areas:"links" "wall"}
+.go{grid-area:links}
+.go{margin:0;padding:0 78px 0 0;list-style:none}
+.go a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:68px;border-top:3px solid #fff;font-family:Anybody,sans-serif;font-weight:850;font-size:clamp(24px,7vw,42px);font-stretch:90%;text-decoration:none;transition:font-stretch .25s}
+.go a:is(:hover,:focus-visible){font-stretch:125%}
+.go span{font:600 16px "Familjen Grotesk",sans-serif}
+.wall{position:relative;width:230px;aspect-ratio:300/670;height:430px;overflow:hidden;justify-self:start;grid-area:wall;pointer-events:none}
+.wall img{position:absolute;left:0;top:0;width:100%;height:auto}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lines path{fill:none;stroke:var(--ink);stroke-width:17;stroke-linecap:round}
+.lines path:nth-child(2){stroke:var(--c);stroke-width:11}
+.lines path:nth-child(3){stroke:#fff7a8;stroke-width:7;stroke-dasharray:44 4000;stroke-dashoffset:60;opacity:0}
+.hot path:nth-child(3){opacity:1;animation:send .9s linear infinite}
+@keyframes send{to{stroke-dashoffset:calc(var(--len)*-1px)}}
 
 /* Gold pins */
 .pinset{display:grid;gap:22px}
@@ -78,13 +170,11 @@ main>section>.in{display:grid;gap:22px}
 .pins button{height:86px;border:0;border-radius:4px 4px 10px 10px;background:var(--gold);color:#2a1a00;font:850 25px Anybody,sans-serif;transition:transform .18s}
 .pins button:hover{background:#f3ca57}
 .pins button[aria-selected=true]{transform:translateY(12px);background:#fff}
-.panels{display:grid;gap:12px}
-.js .panel{grid-area:1/1;visibility:hidden}
-.js .panel.on{visibility:visible}
-#lab .panel{background:#083f25;padding:20px;border-radius:8px;display:grid;gap:12px;align-content:start}
 
 /* Notes */
 .head{background:var(--green);color:#fff;padding:30px 0 34px}
+.head h1{font-size:clamp(36px,10.6vw,120px);font-stretch:125%;line-height:.9;animation:widen .7s cubic-bezier(.2,1.2,.4,1)}
+@keyframes widen{from{font-stretch:60%}}
 .head .in{display:grid;gap:14px;justify-items:start;width:min(1000px,100% - 36px)}
 .back{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
@@ -106,6 +196,12 @@ main>section>.in{display:grid;gap:22px}
 a.slot h2{font-size:clamp(23px,6vw,34px);font-stretch:110%}
 a.slot:hover h2{text-decoration:underline}
 .plug{transform:translateY(7px);transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+@supports(animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    #panel li .plug{animation:plugin linear backwards;animation-timeline:view();animation-range:entry 60% cover 34%}
+  }
+}
+@keyframes plugin{from{transform:translateY(52px)}}
 a.slot:is(:hover,:focus-visible,:active) .plug{transform:none}
 .note{background:#fff;padding-bottom:130px}
 .note>.in{width:min(1000px,100% - 36px)}
@@ -147,29 +243,28 @@ dd{margin:0}
 #jack i{display:block;margin:auto}
 .ports div:not(:has(#jack)) a[aria-current]::before{content:"";position:absolute;top:0}
 
-@media(min-width:800px){
-  main>section{padding:80px 0 90px}
-  .hero{padding-top:54px}
-  .hero .in{grid-template-columns:300px minmax(0,1fr) 460px;gap:26px 34px}
-  .js .hero .in{grid-template-rows:auto 1fr}
-  .hero .game{grid-column:3;grid-row:2}
-  .face{width:300px;height:400px}
-  .intro{font-size:19px}
-  #tentang>.in{grid-template-columns:minmax(0,1fr) 420px;gap:28px 60px}
-  #tentang h2,#tentang .ways{grid-column:1/-1}
-  #tentang .ways{grid-template-columns:repeat(3,minmax(0,1fr));gap:34px}
-  .photo{grid-column:2}
-  #lab .pinset{grid-template-columns:1fr 1fr;gap:60px;align-items:start}
-  #kontak{padding-bottom:150px}
+@media(min-width:900px){
+  .hero{padding:38px 4vw 0;min-height:min(100svh,62vw)}
+  .name{font-size:min(13vw,23.5svh);width:max-content}
+  .intro{font-size:20px;padding:26px 0 120px;max-width:390px}
+  .figure{position:absolute;right:-1px;bottom:0;margin:0;width:min(54vw,82svh)}
+  .crimp-text{left:4vw;right:auto;bottom:auto;top:50%;width:min(520px,40vw);transform:translateY(-50%)}
+  .crimp-step{font-size:20px;gap:18px}
+  .crimp-step h2{font-size:clamp(44px,4.8vw,68px)}
+  .stripes i{height:44px}
+  main>section:not(.crimp){padding:96px 0 110px}
+  .patch{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:90px;align-items:start;min-height:330px}
+  #lab .panel{min-height:250px;padding:28px}
+  #lab .panel code{font-size:17px}
+  #proyek .in{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:70px;align-items:center}
+  .probe{grid-template-columns:130px minmax(0,1fr) 140px}
+  .uplink{grid-template:"links wall"/minmax(0,1fr) 330px;gap:120px}
+  .go{padding:0 0 150px}
+  .wall{width:330px;height:640px;margin-top:-120px}
   .head{padding:54px 0}
   #panel{grid-template-columns:1fr 1fr;column-gap:44px}
   #panel li[data-s=ada]{grid-column:1/-1}
   .note section{padding:44px 0 44px 76px}
   .note section:not(.kosong)>h2::before{top:46px}
 }
-@media(min-width:800px) and (max-width:1139px){
-  .hero .in{grid-template-columns:220px minmax(0,1fr)}
-  .hero .game{grid-column:1/-1;grid-row:auto}
-  .face{width:220px;height:293px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

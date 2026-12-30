@@ -1,0 +1,40 @@
+---
+/** Shows what a health check does: a pulse goes out and has to come back. Unplug one to see it fail. */
+const targets = ['Server', 'Web', 'DNS'];
+---
+
+<div class="checker" data-checker>
+  {
+    targets.map((name, i) => (
+      <div class="probe" style={`--d:${i * -0.7}s`}>
+        <output>Menjawab</output>
+        <div class="lane" aria-hidden="true">
+          <b />
+          <b />
+          <i />
+        </div>
+        <button type="button" aria-pressed="false">
+          {name}
+          <span>Cabut</span>
+        </button>
+      </div>
+    ))
+  }
+  <p>Ilustrasi cara kerja, bukan data server sungguhan.</p>
+</div>
+
+<script>
+  import { onScreen } from '../scripts/wires';
+  document.querySelectorAll<HTMLElement>('[data-checker]').forEach((checker) => {
+    onScreen(checker, (now) => checker.classList.toggle('run', now));
+    checker.querySelectorAll('button').forEach((button) =>
+      button.addEventListener('click', () => {
+        const row = button.parentElement!;
+        const cut = row.classList.toggle('cut');
+        button.setAttribute('aria-pressed', String(cut));
+        button.querySelector('span')!.textContent = cut ? 'Pasang' : 'Cabut';
+        row.querySelector('output')!.textContent = cut ? 'Tidak menjawab' : 'Menjawab';
+      }),
+    );
+  });
+</script>

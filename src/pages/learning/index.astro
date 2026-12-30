@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Stripes from '../../components/Stripes.astro';
 import Meter from '../../components/Meter.astro';
 import Port from '../../components/Port.astro';
 import { PLANNED, filledSections } from '../../lib/notes';
@@ -26,6 +27,7 @@ const filters = [
       </div>
     </div>
   </header>
+  <Stripes from="var(--green)" to="var(--pink)" color="#0c8a4c" />
   <main id="isi">
     <ul id="panel" class="in">
       {

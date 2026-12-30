@@ -6,25 +6,19 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "tailwind:build": "npx tailwindcss -i ./css/tailwind.input.css -o ./css/tailwind.css --minify"
+    "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.4",
-    "@astrojs/react": "^6.0.4",
-    "@astrojs/sitemap": "^3.7.3",
-    "@keystatic/astro": "^6.0.0",
-    "@keystatic/core": "^0.6.9",
-    "astro": "^7.2.9",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "@astrojs/cloudflare": "^15.0.1",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^22.10.2",
     "autoprefixer": "^10.4.20",
-    "playwright": "^1.62.1",
+    "cf": "^1.4.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.9.3"

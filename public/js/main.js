@@ -30,86 +30,6 @@
   }
 
   /* ---------------------------------------------------------------------
-     2. Interactive Terminal Typewriter
-     ------------------------------------------------------------------- */
-  function initTypewriter() {
-    const typeWriterElement = document.getElementById("typewriter");
-    if (!typeWriterElement) return;
-
-    const commands = [
-      "root@infralab:~# systemctl status nginx",
-      "● nginx.service - High performance web server",
-      "   Loaded: loaded (/lib/systemd/system/nginx.service; enabled)",
-      "   Active: active (running) since Tue 2026-08-11 19:40:00 WIB",
-      "root@infralab:~# docker ps --format 'table {{.Names}}\\t{{.Status}}'",
-      "NAMES               STATUS",
-      "infra-gateway       Up 42 hours (healthy)",
-      "postgres-db         Up 42 hours (healthy)",
-      "root@infralab:~# ufw status verbose",
-      "Status: active",
-      "Default: deny (incoming), allow (outgoing)",
-      "To                         Action      From",
-      "--                         ------      ----",
-      "22/tcp (SSH)               ALLOW IN    Anywhere",
-      "443/tcp (HTTPS)            ALLOW IN    Anywhere",
-      "root@infralab:~# _",
-    ];
-
-    let cmdIndex = 0;
-    let charIndex = 0;
-
-    const staticRender =
-      prefersReducedMotion ||
-      window.matchMedia("(pointer: coarse)").matches ||
-      window.matchMedia("(max-width: 1023px)").matches;
-
-    if (staticRender) {
-      typeWriterElement.innerHTML = commands
-        .map(
-          (cmd) =>
-            `<div class="${
-              cmd.startsWith("root@infralab")
-                ? "text-[#1d1d1f] font-semibold py-0.5"
-                : "text-[#86868b] py-0.5"
-            }">${cmd}</div>`
-        )
-        .join("");
-      return;
-    }
-
-    function typeWriter() {
-      if (cmdIndex >= commands.length) return;
-
-      const currentCmd = commands[cmdIndex];
-
-      if (!currentCmd.startsWith("root@infralab")) {
-        typeWriterElement.innerHTML += `<div class="text-[#86868b] py-0.5">${currentCmd}</div>`;
-        cmdIndex++;
-        setTimeout(typeWriter, 280);
-        return;
-      }
-
-      if (charIndex === 0) {
-        typeWriterElement.innerHTML += `<div id="cmd-${cmdIndex}" class="text-[#1d1d1f] font-semibold py-0.5"></div>`;
-      }
-
-      const cmdLine = document.getElementById(`cmd-${cmdIndex}`);
-
-      if (charIndex < currentCmd.length) {
-        cmdLine.innerHTML += currentCmd.charAt(charIndex);
-        charIndex++;
-        setTimeout(typeWriter, 28 + Math.random() * 28);
-      } else {
-        cmdIndex++;
-        charIndex = 0;
-        setTimeout(typeWriter, 480);
-      }
-    }
-
-    setTimeout(typeWriter, 700);
-  }
-
-  /* ---------------------------------------------------------------------
      3. Floating navbar — scroll state + active section highlight
      ------------------------------------------------------------------- */
   function initFloatingNav() {
@@ -337,7 +257,6 @@
 
   function boot() {
     initReveal();
-    initTypewriter();
     initFloatingNav();
     initMobileNav();
     initTiltCards();

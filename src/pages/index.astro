@@ -1,35 +1,19 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
 import heroImage1 from '../assets/hero-image1.webp';
-import heroImage2 from '../assets/hero-image2.webp';
-import topologyImg from '../assets/topology-diagram.webp';
+
+const latestLabs = (await getCollection('learning'))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 2);
 ---
 
 <BaseLayout
-  title="Reza Hakim Arafah // Infrastructure Engineer & Systems Lab"
-  description="Swiss Style Infrastructure Portfolio & Knowledge Base of Reza Hakim Arafah. Linux hardening, networking, homelab architecture, Docker, and automation."
+  title="Reza Hakim Arafah | Infrastructure Engineer"
+  description="Personal portfolio and infrastructure learning lab of Reza Hakim Arafah, exploring Linux, networking, automation, Docker, and infrastructure engineering."
 >
   <main id="home" class="w-full flex flex-col">
-    <!-- Top System Telemetry Bar -->
-    <div class="border-b border-[#E0E0DC] dark:border-[#262626] px-4 sm:px-8 lg:px-12 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 font-mono text-[10px] sm:text-[11px] text-neutral-500 dark:text-neutral-400 bg-white/60 dark:bg-black/30">
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <span class="inline-flex items-center gap-1.5 text-[#ff3e00] font-semibold">
-          <span class="w-1.5 h-1.5 bg-[#ff3e00] animate-pulse"></span>
-          SYS.PULSE: OK
-        </span>
-        <span class="text-neutral-300 dark:text-neutral-700">|</span>
-        <span>NODE: ID-BDG-01</span>
-        <span class="text-neutral-300 dark:text-neutral-700">|</span>
-        <span>KERNEL: 6.8.0-GENERIC</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 sm:gap-4">
-        <span>LOC: BANDUNG, ID (UTC+7)</span>
-        <span class="hidden sm:inline text-neutral-300 dark:text-neutral-700">|</span>
-        <span class="hidden sm:inline">SWISS // BRUTALIST</span>
-      </div>
-    </div>
-
     <!-- Hero Header Spread -->
     <section class="w-full relative flex flex-col justify-between border-b border-[#E0E0DC] dark:border-[#262626] px-4 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20 min-h-[calc(100vh-4rem)] max-w-full box-border">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start w-full">
@@ -43,7 +27,7 @@ import topologyImg from '../assets/topology-diagram.webp';
             <span class="text-neutral-400 dark:text-neutral-600 font-light">//</span> ARAFAH
           </h1>
           <p class="text-sm sm:text-base lg:text-lg text-neutral-700 dark:text-neutral-300 font-normal leading-relaxed max-w-2xl mb-6 sm:mb-8">
-            Infrastructure engineer &amp; informatics student focusing on <strong class="font-bold text-neutral-900 dark:text-white">Linux server hardening</strong>, network protocols, containerized homelabs, and automated deployment pipelines.
+            Personal portfolio &amp; infrastructure learning lab yang mengeksplorasi <strong class="font-bold text-neutral-900 dark:text-white">manajemen server Linux</strong>, networking, otomasi, Docker, dan arsitektur sistem secara praktis.
           </p>
         </div>
 
@@ -53,12 +37,12 @@ import topologyImg from '../assets/topology-diagram.webp';
             <span class="font-bold text-[11px] sm:text-xs text-neutral-900 dark:text-neutral-100">INFRA ENGINEER</span>
           </div>
           <div class="border border-[#E0E0DC] dark:border-[#262626] p-2.5 sm:p-3 bg-white dark:bg-[#141414]">
-            <span class="text-neutral-400 text-[9px] sm:text-[10px] block uppercase">02. OS FOCUS</span>
-            <span class="font-bold text-[11px] sm:text-xs text-neutral-900 dark:text-neutral-100">DEBIAN / UBUNTU</span>
+            <span class="text-neutral-400 text-[9px] sm:text-[10px] block uppercase">02. FOCUS</span>
+            <span class="font-bold text-[11px] sm:text-xs text-neutral-900 dark:text-neutral-100">LINUX</span>
           </div>
           <div class="border border-[#E0E0DC] dark:border-[#262626] p-2.5 sm:p-3 bg-white dark:bg-[#141414]">
-            <span class="text-neutral-400 text-[9px] sm:text-[10px] block uppercase">03. RUNTIME</span>
-            <span class="font-bold text-[11px] sm:text-xs text-neutral-900 dark:text-neutral-100">DOCKER COMPOSE</span>
+            <span class="text-neutral-400 text-[9px] sm:text-[10px] block uppercase">03. CONTAINER</span>
+            <span class="font-bold text-[11px] sm:text-xs text-neutral-900 dark:text-neutral-100">DOCKER</span>
           </div>
           <div class="border border-[#E0E0DC] dark:border-[#262626] p-2.5 sm:p-3 bg-white dark:bg-[#141414]">
             <span class="text-neutral-400 text-[9px] sm:text-[10px] block uppercase">04. SCRIPTING</span>
@@ -67,68 +51,8 @@ import topologyImg from '../assets/topology-diagram.webp';
         </div>
       </div>
 
-      <!-- Right Column: Homelab Live Pulse / Metrics Panel Widget -->
+      <!-- Right Column: Profile -->
       <div class="lg:col-span-5 flex flex-col gap-4">
-        <div class="border border-[#E0E0DC] dark:border-[#262626] bg-white dark:bg-[#141414] p-4 sm:p-6 shadow-none">
-          <div class="flex items-center justify-between border-b border-[#E0E0DC] dark:border-[#262626] pb-3 mb-4 font-mono text-xs">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-emerald-500 rounded-none inline-block animate-pulse"></span>
-              <span class="font-bold tracking-wider uppercase text-neutral-900 dark:text-neutral-100 text-[11px] sm:text-xs">HOMELAB LIVE PULSE</span>
-            </div>
-            <span class="text-neutral-400 text-[10px]">POLL: 10s</span>
-          </div>
-
-          <div class="flex flex-col gap-3 font-mono text-xs">
-            <div class="flex justify-between items-center text-neutral-600 dark:text-neutral-400 text-[11px] sm:text-xs">
-              <span>HOST_UPTIME</span>
-              <span class="font-bold text-neutral-900 dark:text-neutral-100">148 DAYS, 14:22:08</span>
-            </div>
-            
-            <div class="space-y-1">
-              <div class="flex justify-between text-[10px] sm:text-[11px] text-neutral-500">
-                <span>CPU LOAD (8 CORES)</span>
-                <span>18.4%</span>
-              </div>
-              <div class="w-full bg-neutral-200 dark:bg-neutral-800 h-1.5">
-                <div class="bg-[#ff3e00] h-1.5 w-[18.4%]"></div>
-              </div>
-            </div>
-
-            <div class="space-y-1">
-              <div class="flex justify-between text-[10px] sm:text-[11px] text-neutral-500">
-                <span>RAM UTILIZATION</span>
-                <span>6.2 GB / 16.0 GB (38.7%)</span>
-              </div>
-              <div class="w-full bg-neutral-200 dark:bg-neutral-800 h-1.5">
-                <div class="bg-neutral-900 dark:bg-neutral-100 h-1.5 w-[38.7%]"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Active Services Grid -->
-          <div class="mt-6 pt-4 border-t border-[#E0E0DC] dark:border-[#262626]">
-            <span class="font-mono text-[10px] text-neutral-400 uppercase tracking-widest block mb-3">// ACTIVE HOMELAB SERVICES</span>
-            <div class="grid grid-cols-2 gap-2 font-mono text-[10px] sm:text-[11px]">
-              <div class="flex items-center justify-between p-2 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">
-                <span>NGINX_PROXY</span>
-                <span class="text-emerald-500 font-bold">200 OK</span>
-              </div>
-              <div class="flex items-center justify-between p-2 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">
-                <span>DOCKER_DAEMON</span>
-                <span class="text-emerald-500 font-bold">RUNNING</span>
-              </div>
-              <div class="flex items-center justify-between p-2 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">
-                <span>GITEA_SERVER</span>
-                <span class="text-emerald-500 font-bold">ONLINE</span>
-              </div>
-              <div class="flex items-center justify-between p-2 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">
-                <span>ADGUARD_DNS</span>
-                <span class="text-emerald-500 font-bold">ACTIVE</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- Quick Profile Card with Picture -->
         <div class="border border-[#E0E0DC] dark:border-[#262626] bg-white dark:bg-[#141414] p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
           <figure class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 border border-[#E0E0DC] dark:border-[#262626] overflow-hidden">
@@ -151,43 +75,13 @@ import topologyImg from '../assets/topology-diagram.webp';
       </div>
     </section>
 
-    <!-- Interactive Architecture Viewer (Topology Blueprint) -->
-    <section class="border-t border-b border-[#E0E0DC] dark:border-[#262626] px-4 sm:px-8 lg:px-12 py-10 sm:py-16 bg-[#F7F7F5] dark:bg-[#0D0D0D] w-full max-w-full">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
-        <div>
-          <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[01] ARCHITECTURE TOPOLOGY</span>
-          <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-900 dark:text-white">Homelab Traffic Flow</h2>
-        </div>
-        <div class="font-mono text-[10px] sm:text-xs text-neutral-500 flex items-center gap-1.5">
-          <span>TYPE: REVERSE_PROXY_INGRESS // ZERO_TRUST_TUNNEL</span>
-        </div>
-      </div>
-
-      <div class="border border-[#E0E0DC] dark:border-[#262626] p-2 sm:p-4 bg-white dark:bg-[#141414] overflow-hidden">
-        <div class="flex justify-between items-center mb-3 border-b border-[#E0E0DC] dark:border-[#262626] pb-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-neutral-500">
-          <span>[FIG. 01] PRODUCTION HOMELAB TOPOLOGY</span>
-          <span class="inline-flex items-center gap-1.5 text-emerald-500 font-semibold">
-            <span class="w-1.5 h-1.5 bg-emerald-500 inline-block animate-pulse"></span>
-            STATUS: ACTIVE
-          </span>
-        </div>
-        <Image 
-          src={topologyImg} 
-          alt="Homelab Architecture Topology Blueprint" 
-          format="webp" 
-          loading="lazy"
-          class="w-full h-auto object-contain max-h-[550px] border border-[#E0E0DC]/60 dark:border-[#262626]"
-        />
-      </div>
-    </section>
-
     <!-- About & Engineering Principles Section -->
     <section id="about" class="border-b border-[#E0E0DC] dark:border-[#262626] px-4 sm:px-8 lg:px-12 py-10 sm:py-16 bg-white dark:bg-[#141414]">
       <div class="mb-8 sm:mb-12">
-        <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[02] ENGINEERING METHODOLOGY</span>
+        <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[01] ENGINEERING METHODOLOGY</span>
         <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-900 dark:text-white mb-2 sm:mb-3">Background &amp; How I Work</h2>
         <p class="text-neutral-600 dark:text-neutral-400 text-xs sm:text-sm max-w-2xl leading-relaxed">
-          Memadukan latar belakang praktis Teknik Komputer &amp; Jaringan (TKJ) dan studi Informatika untuk membangun sistem yang tangguh, reproducible, dan terdokumentasi rapi.
+          Berlatar belakang Teknik Komputer &amp; Jaringan (TKJ) dan sedang melanjutkan studi Informatika, dengan fokus mendalami Linux, arsitektur server, otomasi, dan infrastructure engineering.
         </p>
       </div>
 
@@ -201,7 +95,7 @@ import topologyImg from '../assets/topology-diagram.webp';
             </div>
             <h3 class="text-base sm:text-lg font-bold text-neutral-900 dark:text-white uppercase mb-2">Understand Fundamentals</h3>
             <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Memahami cara kerja sistem di level kernel, network socket, dan systemd service sebelum bergantung pada automation tooling atau abstraksi level tinggi.
+              Saya lebih suka memahami bagaimana sebuah sistem bekerja di tingkat bawah sebelum mengandalkan tools atau otomasi serba instan.
             </p>
           </div>
           <div class="mt-6 pt-2 font-mono text-[10px] text-[#ff3e00] uppercase tracking-wider">
@@ -218,7 +112,7 @@ import topologyImg from '../assets/topology-diagram.webp';
             </div>
             <h3 class="text-base sm:text-lg font-bold text-neutral-900 dark:text-white uppercase mb-2">Structured Troubleshooting</h3>
             <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Mendiagnosis kendala dengan membedah layer OSI, memeriksa system journal log (journalctl/dmesg), dan mengisolasi variabel penyebab secara metodis.
+              Saya memecah masalah menjadi bagian-bagian kecil, mendiagnosis akar masalahnya, lalu menguji solusinya secara bertahap.
             </p>
           </div>
           <div class="mt-6 pt-2 font-mono text-[10px] text-[#ff3e00] uppercase tracking-wider">
@@ -235,7 +129,7 @@ import topologyImg from '../assets/topology-diagram.webp';
             </div>
             <h3 class="text-base sm:text-lg font-bold text-neutral-900 dark:text-white uppercase mb-2">Living Documentation</h3>
             <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Mendokumentasikan konfigurasi dan temuan lab agar setiap deployment dan perbaikan dapat direproduksi secara instan tanpa mengulang dari nol.
+              Mendokumentasikan proses dan temuan agar di kemudian hari pekerjaan dapat direplikasi tanpa mengulang dari nol.
             </p>
           </div>
           <div class="mt-6 pt-2 font-mono text-[10px] text-[#ff3e00] uppercase tracking-wider">
@@ -248,7 +142,7 @@ import topologyImg from '../assets/topology-diagram.webp';
     <!-- Tech Stack Matrix -->
     <section class="border-b border-[#E0E0DC] dark:border-[#262626] px-4 sm:px-8 lg:px-12 py-10 sm:py-16 bg-[#F7F7F5] dark:bg-[#0D0D0D]">
       <div class="mb-8">
-        <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[03] TECH STACK MATRIX</span>
+        <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[02] TECH STACK MATRIX</span>
         <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-900 dark:text-white">Core Competencies &amp; Tooling</h2>
       </div>
 
@@ -260,11 +154,11 @@ import topologyImg from '../assets/topology-diagram.webp';
             <span class="text-neutral-900 dark:text-white font-bold">LINUX</span>
           </div>
           <h4 class="font-bold text-sm uppercase text-neutral-900 dark:text-white mb-2">Linux Administration</h4>
-          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">Hardening, SSH key auth, UFW firewall, systemd services, user permissions.</p>
+          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">Linux foundation, web server Nginx, dan server hardening.</p>
           <div class="flex flex-wrap gap-1 font-mono text-[10px]">
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">DEBIAN</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">UBUNTU</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">SYSTEMD</span>
+            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">LINUX</span>
+            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">NGINX</span>
+            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">HARDENING</span>
           </div>
         </div>
 
@@ -275,11 +169,11 @@ import topologyImg from '../assets/topology-diagram.webp';
             <span class="text-neutral-900 dark:text-white font-bold">NETWORKING</span>
           </div>
           <h4 class="font-bold text-sm uppercase text-neutral-900 dark:text-white mb-2">Network Architecture</h4>
-          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">TCP/IP, subnetting, DNS resolution, Wireguard VPN, reverse proxy routing.</p>
+          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">TCP/IP stack, arsitektur DNS, routing, dan net-tools.</p>
           <div class="flex flex-wrap gap-1 font-mono text-[10px]">
             <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">TCP/IP</span>
             <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">DNS</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">NGINX</span>
+            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">ROUTING</span>
           </div>
         </div>
 
@@ -290,7 +184,7 @@ import topologyImg from '../assets/topology-diagram.webp';
             <span class="text-neutral-900 dark:text-white font-bold">CONTAINERS</span>
           </div>
           <h4 class="font-bold text-sm uppercase text-neutral-900 dark:text-white mb-2">Docker &amp; Virtualization</h4>
-          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">Multi-container Docker Compose architectures, volume backups, bridge networks.</p>
+          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">Docker containers, Docker Compose, dan VMware hypervisor.</p>
           <div class="flex flex-wrap gap-1 font-mono text-[10px]">
             <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">DOCKER</span>
             <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">COMPOSE</span>
@@ -305,11 +199,11 @@ import topologyImg from '../assets/topology-diagram.webp';
             <span class="text-neutral-900 dark:text-white font-bold">AUTOMATION</span>
           </div>
           <h4 class="font-bold text-sm uppercase text-neutral-900 dark:text-white mb-2">Scripting &amp; Monitoring</h4>
-          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">Automated bash backup scripts, healthcheck probes, cron triggers, telemetry.</p>
+          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">Bash shell scripting, otomasi Python, dan system monitoring.</p>
           <div class="flex flex-wrap gap-1 font-mono text-[10px]">
             <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">BASH</span>
             <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">PYTHON</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">CRON</span>
+            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">MONITORING</span>
           </div>
         </div>
       </div>
@@ -319,7 +213,7 @@ import topologyImg from '../assets/topology-diagram.webp';
     <section class="px-4 sm:px-8 lg:px-12 py-10 sm:py-16 bg-white dark:bg-[#141414]">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
         <div>
-          <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[04] DOCUMENTATION LABS</span>
+          <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[03] DOCUMENTATION LABS</span>
           <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-900 dark:text-white">Hands-on Infrastructure Guides</h2>
         </div>
         <a href="/learning/" class="font-mono text-xs uppercase tracking-widest text-[#ff3e00] hover:underline flex items-center gap-1 font-bold">
@@ -328,45 +222,26 @@ import topologyImg from '../assets/topology-diagram.webp';
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        <!-- Lab Article Preview 1 -->
-        <a href="/learning/multi-user-server-hardening/" class="border border-[#E0E0DC] dark:border-[#262626] p-5 sm:p-6 bg-[#F7F7F5] dark:bg-[#0D0D0D] hover:border-neutral-900 dark:hover:border-white transition-colors flex flex-col justify-between group">
+        {latestLabs.map((lab) => (
+        <a href={`/learning/${lab.id}/`} class="border border-[#E0E0DC] dark:border-[#262626] p-5 sm:p-6 bg-[#F7F7F5] dark:bg-[#0D0D0D] hover:border-neutral-900 dark:hover:border-white transition-colors flex flex-col justify-between group">
           <div>
             <div class="flex justify-between items-center font-mono text-[11px] text-neutral-400 mb-4 pb-2 border-b border-[#E0E0DC] dark:border-[#262626]">
-              <span class="text-[#ff3e00] font-bold">TOPIC: LINUX</span>
-              <span>STATUS: DONE</span>
+              <span class="text-[#ff3e00] font-bold">TOPIC: {lab.data.category.toUpperCase()}</span>
             </div>
             <h3 class="text-lg sm:text-xl font-bold uppercase text-neutral-900 dark:text-white mb-2 group-hover:text-[#ff3e00] transition-colors leading-snug">
-              Multi-User Server Hardening &amp; Permission Structure
+              {lab.data.title}
             </h3>
             <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed mb-4">
-              Panduan implementasi isolasi user multi-tenant di Linux, konfigurasi sudoers granular, disabling root SSH login, dan audit logging.
+              {lab.data.description}
             </p>
           </div>
           <div class="flex justify-between items-center font-mono text-[11px] text-neutral-500 pt-4 border-t border-[#E0E0DC] dark:border-[#262626]">
-            <span>DATE: 2026-03-01</span>
+            <span>DATE: {lab.data.pubDate.toISOString().slice(0, 10)}</span>
             <span class="font-bold text-neutral-900 dark:text-white">READ LAB GUIDE →</span>
           </div>
         </a>
+        ))}
 
-        <!-- Lab Article Preview 2 (Docker / Proxy) -->
-        <div class="border border-[#E0E0DC] dark:border-[#262626] p-5 sm:p-6 bg-[#F7F7F5] dark:bg-[#0D0D0D] flex flex-col justify-between">
-          <div>
-            <div class="flex justify-between items-center font-mono text-[11px] text-neutral-400 mb-4 pb-2 border-b border-[#E0E0DC] dark:border-[#262626]">
-              <span class="text-neutral-500 font-bold">TOPIC: CONTAINERS</span>
-              <span class="text-amber-500 font-bold">STATUS: ONGOING</span>
-            </div>
-            <h3 class="text-lg sm:text-xl font-bold uppercase text-neutral-900 dark:text-white mb-2 leading-snug">
-              Automated Nginx Reverse Proxy with Docker Compose
-            </h3>
-            <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed mb-4">
-              Setup multi-container homelab services dengan reverse proxy otomatis, SSL wildcard Let's Encrypt certificate renewal, dan internal DNS.
-            </p>
-          </div>
-          <div class="flex justify-between items-center font-mono text-[11px] text-neutral-500 pt-4 border-t border-[#E0E0DC] dark:border-[#262626]">
-            <span>DATE: IN PROGRESS</span>
-            <span class="text-neutral-400">COMING SOON</span>
-          </div>
-        </div>
       </div>
     </section>
   </main>

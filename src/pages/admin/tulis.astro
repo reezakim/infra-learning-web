@@ -1,0 +1,252 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { ACCENTS, SECTIONS, checkDraft, readDraft, type Draft, type Status } from '../../lib/note';
+import { adminPost, createPost, deletePost, revision, revisionsOf, slugTaken, updatePost } from '../../lib/db';
+
+export const prerender = false;
+
+const { url, request } = Astro;
+const id = Number(url.searchParams.get('id')) || 0;
+const post = id ? await adminPost(id) : null;
+if (id && !post) return new Response('Catatan tidak ditemukan.', { status: 404 });
+
+let draft: Draft = post ?? { title: '', slug: '', description: '', accent: 'hijau', body: {} };
+let version = post?.version ?? 0;
+let errors: Record<string, string> = {};
+let notice = { simpan: 'Tersimpan.', terbit: 'Terbit. Situs memperbarui diri dalam satu menit.', tarik: 'Ditarik dari situs dan kembali jadi draf.' }[
+  url.searchParams.get('ok') ?? ''
+];
+
+if (request.method === 'POST') {
+  const form = await request.formData();
+  const action = String(form.get('aksi') ?? 'simpan');
+  version = Number(form.get('version')) || 0;
+
+  if (action === 'hapus' && post) {
+    if (await deletePost(post.id, version)) return Astro.redirect('/admin/', 303);
+    errors.form = 'Catatan tidak dihapus: catatan ini sedang terbit atau baru diubah di tab lain.';
+  } else {
+    draft = readDraft(form);
+    if (post?.published_at) draft.slug = post.slug;
+    const parked: Status = form.get('rencana') ? 'rencana' : 'draf';
+    const status: Status = action === 'terbit' ? 'terbit' : action === 'tarik' ? 'draf' : post?.status === 'terbit' ? 'terbit' : parked;
+    errors = checkDraft(draft, status);
+    if (!errors.slug && (await slugTaken(draft.slug, id))) errors.slug = 'Alamat ini sudah dipakai catatan lain.';
+    if (!Object.keys(errors).length) {
+      const saved = post ? (await updatePost(post.id, version, draft, status)) && post.id : await createPost(draft, status);
+      const ok = action === 'simpan' && status === 'terbit' ? 'terbit' : action;
+      if (saved) return Astro.redirect(`/admin/tulis/?id=${saved}&ok=${ok}`, 303);
+      errors.form = 'Catatan ini sudah diubah di tab lain. Salin tulisanmu, lalu buka ulang catatannya.';
+    }
+  }
+  notice = undefined;
+  Astro.response.status = 422;
+}
+
+const oldVersion = Number(url.searchParams.get('versi'));
+if (post && oldVersion && request.method === 'GET') {
+  const old = await revision(post.id, oldVersion);
+  if (old) {
+    draft = { ...draft, ...old };
+    notice = `Isi versi ${oldVersion} dimuat. Simpan kalau mau memakainya lagi.`;
+  }
+}
+
+const revisions = post ? await revisionsOf(post.id) : [];
+const live = post?.status === 'terbit';
+const when = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const invalid = (name: string) => (errors[name] ? { 'aria-invalid': true, 'aria-describedby': `salah-${name}` } : {});
+const hints: Record<string, string> = {
+  goal: 'Apa yang ingin dicapai, dan kenapa?',
+  environment: 'Sistem, versi, dan perangkat yang dipakai. Tabel cocok di sini.',
+  steps: 'Pakai ### untuk judul tiap langkah. Tulis alasannya sebelum perintahnya.',
+  problems: 'Gejala, dugaan awal, bukti, lalu akar masalahnya. Dugaan yang salah juga ditulis.',
+  lessons: 'Apa yang sekarang kamu pahami dan sebelumnya belum?',
+  next: 'Apa yang akan kamu ubah kalau mengulang?',
+};
+---
+
+<AdminLayout title={draft.title || 'Catatan baru'}>
+  <h1>{post ? 'Ubah catatan' : 'Catatan baru'}</h1>
+  {notice && <p class="alert good" role="status">{notice} {live && <a href={`/learning/${post.slug}/`}>Buka di situs</a>}</p>}
+  {
+    Object.keys(errors).length > 0 && (
+      <p class="alert" role="alert">
+        <strong>Belum disimpan.</strong> {errors.form ?? 'Perbaiki isian yang ditandai.'}
+      </p>
+    )
+  }
+  <p class="alert only-js" id="pulih" hidden>
+    Ada tulisan yang belum tersimpan di browser ini.
+    <button type="button" class="link" data-pulih>Pulihkan</button>
+    <button type="button" class="link" data-buang>Buang</button>
+  </p>
+
+  <form method="post" id="tulis" class="write" data-key={`catatan-${id}`} data-version={version} data-saved={url.searchParams.has('ok') ? '1' : undefined}>
+    <input type="hidden" name="version" value={version} />
+    <label>
+      Judul
+      <input name="title" value={draft.title} maxlength="80" required {...invalid('title')} />
+    </label>
+    {errors.title && <p class="err" id="salah-title">{errors.title}</p>}
+
+    <label>
+      Ringkasan
+      <textarea name="description" rows="3" maxlength="200" {...invalid('description')}>{draft.description}</textarea>
+      <small>Tampil di daftar catatan dan hasil pencarian Google.</small>
+    </label>
+    {errors.description && <p class="err" id="salah-description">{errors.description}</p>}
+
+    <label>
+      Alamat
+      <input name="slug" value={draft.slug} maxlength="80" readonly={Boolean(post?.published_at)} autocapitalize="none" {...invalid('slug')} />
+      <small>
+        {post?.published_at ? 'Terkunci karena sudah pernah terbit. Link lama tetap berfungsi.' : 'reezakim.my.id/learning/alamat/. Kosongkan untuk dibuat dari judul.'}
+      </small>
+    </label>
+    {errors.slug && <p class="err" id="salah-slug">{errors.slug}</p>}
+
+    <fieldset class="tones">
+      <legend>Warna kabel</legend>
+      {
+        Object.entries(ACCENTS).map(([value, accent]) => (
+          <label style={`--c:${accent.wire}`}>
+            <input type="radio" name="accent" value={value} checked={draft.accent === value} />
+            <span>{accent.name}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+
+    {
+      SECTIONS.map(({ key, title }) => (
+        <fieldset class="part" data-part>
+          <legend>{title}</legend>
+          <label>
+            Isi (Markdown)
+            <textarea name={`${key}.text`} rows={key === 'steps' ? 16 : 7} spellcheck="false" {...invalid(`${key}.text`)}>{draft.body[key]?.text}</textarea>
+            <small>{hints[key]}</small>
+          </label>
+          {errors[`${key}.text`] && <p class="err" id={`salah-${key}.text`}>{errors[`${key}.text`]}</p>}
+          <div class="tools only-js" role="group" aria-label={`Sisipkan ke ${title}`}>
+            <button type="button" data-insert="perintah">Perintah</button>
+            <button type="button" data-insert="tabel">Tabel</button>
+            <button type="button" data-insert="pin">Pin interaktif</button>
+          </div>
+          <label>
+            Versi ringkas, satu kalimat
+            <input name={`${key}.gist`} value={draft.body[key]?.gist} maxlength="240" {...invalid(`${key}.gist`)} />
+          </label>
+          {errors[`${key}.gist`] && <p class="err" id={`salah-${key}.gist`}>{errors[`${key}.gist`]}</p>}
+        </fieldset>
+      ))
+    }
+
+    {
+      !live && (
+        <label class="check">
+          <input type="checkbox" name="rencana" checked={post?.status === 'rencana'} />
+          Tampilkan judulnya di daftar rencana
+        </label>
+      )
+    }
+
+    <div class="actions">
+      <button class="btn" name="aksi" value="simpan">{live ? 'Perbarui yang terbit' : 'Simpan draf'}</button>
+      <button class="btn line" formaction="/admin/pratinjau/" formtarget="pratinjau" formnovalidate>Pratinjau</button>
+      {live ? <button class="btn line" name="aksi" value="tarik">Tarik dari situs</button> : <button class="btn go" name="aksi" value="terbit">Terbitkan</button>}
+    </div>
+  </form>
+
+  {
+    revisions.length > 1 && (
+      <details class="box">
+        <summary>Riwayat ({revisions.length} versi)</summary>
+        <ol class="past">
+          {revisions.map((item) => (
+            <li>
+              <a href={`/admin/tulis/?id=${id}&versi=${item.version}`}>Versi {item.version}</a> {when.format(new Date(item.saved_at))}
+            </li>
+          ))}
+        </ol>
+      </details>
+    )
+  }
+  {
+    post && !live && (
+      <details class="box">
+        <summary>Hapus catatan ini</summary>
+        <p>Catatan dan seluruh riwayatnya hilang permanen.</p>
+        <form method="post">
+          <input type="hidden" name="version" value={version} />
+          <button class="btn" name="aksi" value="hapus">Hapus permanen</button>
+        </form>
+      </details>
+    )
+  }
+</AdminLayout>
+
+<script>
+  const form = document.getElementById('tulis') as HTMLFormElement;
+  const { key = '', version = '', saved } = form.dataset;
+  const bar = document.getElementById('pulih')!;
+
+  // What was typed is also kept in this browser, in case the login expires or the tab closes.
+  const read = () => {
+    const data = [...new FormData(form)].filter(([name]) => name !== 'version');
+    return JSON.stringify(Object.fromEntries(data));
+  };
+  const initial = read();
+  let dirty = false;
+  let timer = 0;
+  if (saved) {
+    localStorage.removeItem(key);
+    localStorage.removeItem('catatan-0');
+  }
+  const stored = JSON.parse(localStorage.getItem(key) ?? 'null') as { version: string; data: string } | null;
+  if (stored && stored.data !== initial) {
+    bar.hidden = false;
+    bar.querySelector('[data-pulih]')!.addEventListener('click', () => {
+      for (const [name, value] of Object.entries(JSON.parse(stored.data) as Record<string, string>)) {
+        const field = form.elements.namedItem(name);
+        if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = true;
+        else if (field instanceof RadioNodeList || field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.value = value;
+      }
+      dirty = true;
+      bar.hidden = true;
+    });
+    bar.querySelector('[data-buang]')!.addEventListener('click', () => {
+      localStorage.removeItem(key);
+      bar.hidden = true;
+    });
+  }
+  const keep = () => {
+    dirty = true;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => localStorage.setItem(key, JSON.stringify({ version, data: read() })), 400);
+  };
+  form.addEventListener('input', keep);
+  form.addEventListener('submit', (event) => {
+    if ((event.submitter as HTMLButtonElement | null)?.formTarget !== 'pratinjau') dirty = false;
+  });
+  addEventListener('beforeunload', (event) => dirty && event.preventDefault());
+
+  const snippets: Record<string, string> = {
+    perintah: '```\nsudo systemctl status nginx\n```',
+    tabel: '| Bagian | Yang dipakai |\n| --- | --- |\n| Sistem | Ubuntu Server 24.04 |',
+    pin: '```pin Kenapa 755?\n7 | Pemilik: baca, tulis, jalankan.\n5 | Grup: baca dan jalankan.\n5 | Orang lain: baca dan jalankan.\n```',
+  };
+  form.querySelectorAll<HTMLButtonElement>('[data-insert]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const area = button.closest('[data-part]')!.querySelector('textarea')!;
+      const before = area.value.slice(0, area.selectionEnd).trimEnd();
+      const after = area.value.slice(area.selectionEnd).trimStart();
+      const text = snippets[button.dataset.insert!];
+      const from = before ? before.length + 2 : 0;
+      area.value = `${before}${before ? '\n\n' : ''}${text}${after ? '\n\n' : ''}${after}`;
+      area.focus();
+      area.setSelectionRange(from, from + text.length);
+      keep();
+    }),
+  );
+</script>

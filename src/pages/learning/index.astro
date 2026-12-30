@@ -1,16 +1,29 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Stripes from '../../components/Stripes.astro';
 import Meter from '../../components/Meter.astro';
 import Port from '../../components/Port.astro';
-import { PLANNED, filledSections } from '../../lib/notes';
+import { ACCENTS, flagsToList } from '../../lib/note';
+import { publicList, type Summary } from '../../lib/db';
 
-const notes = (await getCollection('learning')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+export const prerender = false;
+
+let posts: Summary[] = [];
+let failed = false;
+try {
+  posts = await publicList();
+  Astro.response.headers.set('Cache-Control', 'public, max-age=60');
+} catch (error) {
+  console.error('note list could not be loaded', error);
+  failed = true;
+  Astro.response.status = 503;
+}
+const notes = posts.filter((post) => post.status === 'terbit');
+const planned = posts.filter((post) => post.status === 'rencana');
 const filters = [
-  { value: '', text: `Semua (${notes.length + PLANNED.length})` },
+  { value: '', text: `Semua (${posts.length})` },
   { value: 'ada', text: `Ditulis (${notes.length})` },
-  { value: 'rencana', text: `Rencana (${PLANNED.length})` },
+  { value: 'rencana', text: `Rencana (${planned.length})` },
 ];
 ---
 
@@ -21,8 +34,8 @@ const filters = [
   <header class="head">
     <div class="in">
       <h1>Catatan belajar</h1>
-      <p>Port yang terpasang kabel sudah ditulis. Port kosong adalah topik berikutnya.</p>
-      <div class="seg only-js" id="saring" role="group" aria-label="Saring catatan">
+      <p>{failed ? 'Catatan sedang tidak bisa dimuat. Coba muat ulang halaman ini sebentar lagi.' : 'Port yang terpasang kabel sudah ditulis. Port kosong adalah topik berikutnya.'}</p>
+      <div hidden={failed} class="seg only-js" id="saring" role="group" aria-label="Saring catatan">
         {filters.map((f, i) => <button type="button" data-f={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>{f.text}</button>)}
       </div>
     </div>
@@ -33,25 +46,25 @@ const filters = [
       {
         notes.map((note) => (
           <li data-s="ada">
-            <a class="slot" href={`/learning/${note.id}/`}>
-              <Port plugged />
+            <a class="slot" href={`/learning/${note.slug}/`}>
+              <Port plugged color={ACCENTS[note.accent].wire} />
               <div>
-                <h2>{note.data.title}</h2>
-                <p>{note.data.goal?.gist ?? note.data.description}</p>
-                <Meter filled={filledSections(note.data)} />
+                <h2>{note.title}</h2>
+                <p>{note.description}</p>
+                <Meter filled={flagsToList(note.filled)} />
               </div>
             </a>
           </li>
         ))
       }
       {
-        PLANNED.map((topic) => (
+        planned.map((topic) => (
           <li data-s="rencana">
             <div class="slot">
               <Port />
               <div>
                 <h2>{topic.title}</h2>
-                <p>{topic.text}</p>
+                <p>{topic.description}</p>
                 <p class="st">Belum ditulis</p>
               </div>
             </div>

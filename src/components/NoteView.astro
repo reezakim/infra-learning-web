@@ -1,0 +1,130 @@
+---
+/** One note, used by the public page and by the admin preview, so both always look the same. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stripes from './Stripes.astro';
+import Meter from './Meter.astro';
+import { ACCENTS, SECTIONS, filledFlags, flagsToList, type Accent, type Body } from '../lib/note';
+
+interface Props {
+  title: string;
+  description: string;
+  accent: Accent;
+  /** Sections as HTML made by renderBody(), which escapes everything that was typed. */
+  html: Body;
+  publishedAt: string | null;
+  preview?: boolean;
+}
+const { title, description, accent, html, publishedAt, preview = false } = Astro.props;
+const colors = ACCENTS[accent];
+const filled = flagsToList(filledFlags(html));
+const firstGap = filled.indexOf(false);
+const day = (publishedAt ?? new Date().toISOString()).slice(0, 10);
+const date = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(day));
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  datePublished: day,
+  inLanguage: 'id',
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+  author: { '@type': 'Person', name: 'Reza Hakim Arafah', url: 'https://reezakim.my.id/' },
+};
+---
+
+<BaseLayout title={`${title} | Reza Hakim Arafah`} description={description} schema={schema} noindex={preview}>
+  <div class="tone" style={`--head:${colors.head};--on:${colors.on};--wire:${colors.wire}`}>
+    {preview && <p class="preview">Pratinjau. Perubahan ini belum disimpan.</p>}
+    <header class="head">
+      <div class="in">
+        <a class="back" href="/learning/">Semua catatan</a>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <p>Ditulis <time datetime={day}>{date}</time></p>
+        <Meter filled={filled} />
+        <div class="seg only-js" id="mode" role="group" aria-label="Panjang bacaan">
+          <button type="button" data-m="" aria-pressed="true">Lengkap</button>
+          <button type="button" data-m="ringkas" aria-pressed="false">Ringkas</button>
+        </div>
+      </div>
+    </header>
+    <Stripes from="var(--head)" to="#fff" color={colors.wire} />
+
+    <main id="isi" class="note">
+      <div class="in">
+        {
+          SECTIONS.map((section, i) => {
+            const content = html[section.key];
+            return (
+              <section id={section.id} class:list={{ kosong: !content, putus: i === firstGap }}>
+                <span class="wire" aria-hidden="true">{content && <i />}</span>
+                {i === firstGap && (
+                  <svg class="cut" viewBox="0 0 30 40" aria-hidden="true">
+                    <path d="M9 0v14l-6 14M15 0v34M21 0v14l7 12" fill="none" stroke="#e8b93c" stroke-width="3" stroke-linecap="round" />
+                  </svg>
+                )}
+                <h2>{section.title}</h2>
+                {content ? (
+                  <Fragment>
+                    <p class="gist">{content.gist}</p>
+                    <div class="full" set:html={content.text} />
+                  </Fragment>
+                ) : (
+                  <p>
+                    <strong>Belum ditulis.</strong> {section.empty}
+                  </p>
+                )}
+              </section>
+            );
+          })
+        }
+      </div>
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/pins';
+
+  const main = document.querySelector<HTMLElement>('main.note')!;
+
+  // The wire on the left fills up as the reader scrolls.
+  const fills = [...main.querySelectorAll<HTMLElement>('.wire i')];
+  let queued = 0;
+  const update = () => {
+    queued = 0;
+    const line = innerHeight * 0.6;
+    const boxes = fills.map((fill) => fill.parentElement!.getBoundingClientRect());
+    boxes.forEach((box, i) => {
+      const done = Math.max(0, Math.min(1, (line - box.top) / box.height));
+      fills[i].style.transform = `scaleY(${done})`;
+    });
+  };
+  addEventListener('scroll', () => (queued ||= requestAnimationFrame(update)), { passive: true });
+  addEventListener('resize', update);
+  update();
+
+  const modes = [...document.querySelectorAll<HTMLButtonElement>('#mode button')];
+  modes.forEach((button) =>
+    button.addEventListener('click', () => {
+      modes.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      main.classList.toggle('ringkas', Boolean(button.dataset.m));
+      update();
+    }),
+  );
+
+  main.querySelectorAll<HTMLButtonElement>('.copy').forEach((button) =>
+    button.addEventListener('click', async () => {
+      const code = button.parentElement!.querySelector('code')!;
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.textContent = 'Tersalin';
+      } catch {
+        getSelection()?.selectAllChildren(code);
+        button.textContent = 'Teks sudah dipilih, salin manual';
+      }
+      setTimeout(() => (button.textContent = 'Salin'), 2200);
+    }),
+  );
+</script>

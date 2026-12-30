@@ -1,0 +1,76 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Meter from '../../components/Meter.astro';
+import Port from '../../components/Port.astro';
+import { ACCENTS, flagsToList } from '../../lib/note';
+import { adminList, type Summary } from '../../lib/db';
+import { migrate, pendingMigrations } from '../../lib/setup';
+
+export const prerender = false;
+
+let posts: Summary[] = [];
+let pending: string[] = [];
+let problem = '';
+try {
+  if (Astro.request.method === 'POST') {
+    await migrate();
+    return Astro.redirect('/admin/', 303);
+  }
+  pending = (await pendingMigrations()).map(({ name }) => name);
+  if (!pending.length) posts = await adminList();
+} catch (error) {
+  console.error('admin list failed', error);
+  problem = error instanceof Error ? error.message : String(error);
+  Astro.response.status = 503;
+}
+
+const groups = [
+  { status: 'draf', title: 'Draf', note: 'Hanya kamu yang bisa melihat.' },
+  { status: 'terbit', title: 'Terbit', note: 'Tampil di situs.' },
+  { status: 'rencana', title: 'Rencana', note: 'Judul dan ringkasannya tampil sebagai port kosong.' },
+].map((group) => ({ ...group, posts: posts.filter((post) => post.status === group.status) }));
+const day = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+---
+
+<AdminLayout title="Catatan">
+  <div class="bar">
+    <h1>Catatan</h1>
+    {!problem && !pending.length && <a class="btn" href="/admin/tulis/">Tulis catatan</a>}
+  </div>
+  {problem && <p class="alert"><strong>Database tidak bisa dibuka.</strong> {problem}</p>}
+  {
+    pending.length > 0 && (
+      <form method="post" class="box">
+        <h2>Siapkan database</h2>
+        <p>
+          Yang akan dijalankan: {pending.join(', ')}. Kalau database masih kosong, lab lama dan daftar rencana ikut dimasukkan.
+        </p>
+        <button class="btn">Siapkan database</button>
+      </form>
+    )
+  }
+  {
+    groups
+      .filter((group) => group.posts.length)
+      .map((group) => (
+        <section>
+          <h2>{group.title}</h2>
+          <p>{group.note}</p>
+          <ul class="posts">
+            {group.posts.map((post) => (
+              <li>
+                <a href={`/admin/tulis/?id=${post.id}`}>
+                  <Port plugged={post.status === 'terbit'} color={ACCENTS[post.accent].wire} />
+                  <span>
+                    <strong>{post.title}</strong>
+                    <Meter filled={flagsToList(post.filled)} />
+                    <small>Diubah {day.format(new Date(post.updated_at))}</small>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+  }
+</AdminLayout>

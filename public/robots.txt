@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://reezakim.my.id/sitemap-index.xml
+Sitemap: https://reezakim.my.id/sitemap-catatan.xml

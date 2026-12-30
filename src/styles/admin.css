@@ -1,0 +1,51 @@
+/* Admin pages: same ink, pink and gold as the site, but quiet. */
+.admin{background:#fff}
+.admin>nav{background:var(--ink);color:#fff;display:flex;gap:4px 24px;padding:4px max(18px,50vw - 430px)}
+.admin>nav a{min-height:48px;display:inline-flex;align-items:center;font-weight:600}
+.admin>nav a:last-child{margin-left:auto}
+.admin>nav :focus-visible{outline-color:#fff}
+.admin main{width:min(860px,100% - 36px);margin:auto;padding:34px 0 120px;display:grid;gap:26px}
+.admin main section{padding:0;display:grid;gap:10px}
+.admin h1{font-size:clamp(30px,7vw,46px)}
+.admin h2{font-size:24px}
+.admin small{font-size:15px;color:#6b4555;font-weight:400}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+.admin .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700}
+.admin .btn.go{background:var(--green)}
+.alert{max-width:none;padding:14px 16px;border:3px solid #b3261e;border-radius:8px}
+.alert.good{border-color:var(--green)}
+.link{background:none;border:0;padding:0 6px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.box{border:3px solid var(--ink);border-radius:8px;padding:16px;display:grid;gap:14px;justify-items:start}
+.box summary{min-height:32px;font-weight:700;cursor:pointer}
+.box>p,.box>form{margin-top:12px}
+.past{padding-left:22px;margin:12px 0 0}
+.past li{padding:8px 0}
+.posts{list-style:none;margin:0;padding:0}
+.posts a{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-top:2px solid var(--ink);text-decoration:none}
+.posts a:hover strong{text-decoration:underline}
+.posts span{display:grid;gap:5px}
+.posts .port{width:56px}
+.posts .st{display:none}
+.write{display:grid;gap:20px}
+.write label{display:grid;gap:6px;font-weight:700}
+.write :is(input:not([type=radio],[type=checkbox]),textarea){font:17px/1.55 "Familjen Grotesk",system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:11px 12px;width:100%;min-height:48px;resize:vertical}
+.part textarea{font:16px/1.6 ui-monospace,Menlo,Consolas,monospace!important}
+.write [readonly]{background:#f3e9ed!important}
+.write [aria-invalid]{border-color:#b3261e!important;border-width:3px!important}
+.err{color:#b3261e;font-weight:700;margin-top:-12px}
+.write fieldset{margin:0;border:0;padding:0}
+.write legend{font-weight:700;padding:0}
+.part{display:grid;gap:14px;border-top:3px solid var(--ink)!important;padding-top:20px!important}
+.part legend{float:left;width:100%;font:850 24px Anybody,sans-serif}
+.tones{display:flex;flex-wrap:wrap;gap:10px}
+.tones legend{margin-bottom:8px}
+.tones label{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;cursor:pointer}
+.tones label::after{content:"";width:34px;height:14px;border:2px solid var(--ink);background:var(--c)}
+.tones label:has(:checked){background:var(--pink)}
+.write :is([type=radio],[type=checkbox]){width:20px;height:20px;accent-color:var(--ink);margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;background:#fff}
+.tools button:hover{background:var(--pink)}
+.write .check{display:flex;align-items:center;gap:10px;min-height:44px}
+.actions{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;background:#fff;border-top:3px solid var(--ink);padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+@media(max-width:520px){.actions .btn{flex:1 1 40%;padding:0 10px}}

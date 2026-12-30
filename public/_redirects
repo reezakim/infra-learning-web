@@ -1,0 +1,6 @@
+/learning/linux/ /learning/ 301
+/learning/linux/multi-user-server/ /learning/multi-user-server-hardening/ 301
+/coming-soon.html /learning/ 301
+/coming-soon /learning/ 301
+/coming-soon/* /learning/ 301
+/sitemap.xml /sitemap-index.xml 301

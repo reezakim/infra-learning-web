@@ -1,0 +1,28 @@
+---
+/** PKL as a row of network ports: opening one plugs its cable in. Works without JavaScript. */
+import { internship } from '../data/internship';
+import Port from './Port.astro';
+---
+
+<section id="pkl">
+  <div class="in">
+    <div class="what">
+      <h2>PKL di {internship.place}</h2>
+      <p><strong>{internship.role}, {internship.period}, {internship.city}.</strong></p>
+      <p>Empat bulan membantu pengguna di berbagai departemen. Buka satu port untuk melihat apa yang saya kerjakan.</p>
+    </div>
+    <div class="jobs">
+      {
+        internship.work.map((job, i) => (
+          <details name="pkl" open={i === 0}>
+            <summary>
+              <Port plugged color="#ff7d1f" />
+              <h3>{job.name}</h3>
+            </summary>
+            <p>{job.text}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

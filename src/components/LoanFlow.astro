@@ -1,0 +1,61 @@
+---
+/** PIKAT's main rule, playable: one unit moves through the loan steps while another student tries to borrow it. */
+const steps = [
+  { name: 'Ajukan', who: 'Siswa', text: 'Siswa memilih barang dan waktu kembalinya.', other: 'Masih bisa. Unitnya belum dipilih Toolman.', free: true },
+  { name: 'Setujui', who: 'Toolman', text: 'Toolman menyetujui dan memilih unit yang akan diberikan.', other: 'Ditolak. Unit ini sudah terikat ke satu pinjaman.' },
+  { name: 'Serahkan', who: 'Toolman', text: 'Unit berpindah tangan, bersama adaptor dan kabel yang ikut tercatat.', other: 'Ditolak. Unit ini sedang dipinjam.' },
+  { name: 'Kembali', who: 'Toolman', text: 'Kelengkapan dicek satu per satu saat barang diterima.', other: 'Ditolak. Barangnya sudah kembali, tapi belum diperiksa.' },
+  { name: 'Periksa', who: 'Toolman', text: 'Kondisi unit diperiksa. Yang rusak masuk tindak lanjut.', other: 'Bisa, kalau unitnya lolos pemeriksaan.', free: true },
+];
+---
+
+<div class="flow">
+  <div class="track only-js">
+    <svg class="unit" viewBox="0 0 80 62" aria-hidden="true">
+      <path d="M18 34V6M62 34V6" stroke="#2a0f1c" stroke-width="7" stroke-linecap="round" />
+      <rect x="4" y="28" width="72" height="30" rx="6" fill="#fff" stroke="#2a0f1c" stroke-width="4" />
+      <path d="M16 43h8M29 43h8M42 43h8" stroke="#0c8a4c" stroke-width="6" />
+      <circle cx="63" cy="43" r="4" fill="#ff7d1f" />
+    </svg>
+    <div class="stops">
+      {steps.map((step, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}><i />{step.name}</button>)}
+    </div>
+  </div>
+  <ol aria-live="polite">
+    {
+      steps.map((step, i) => (
+        <li class:list={{ on: i === 0, free: step.free }}>
+          <div>
+            <h3>{step.name}</h3>
+            <p>{step.text}</p>
+            <p class="who">Dikerjakan {step.who}</p>
+          </div>
+          <p class="other"><b>Siswa lain mau unit yang sama?</b> {step.other}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <button class="btn only-js" type="button" data-next>Langkah berikutnya</button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.flow').forEach((flow) => {
+    const stops = [...flow.querySelectorAll<HTMLButtonElement>('.stops button')];
+    const steps = [...flow.querySelectorAll<HTMLElement>('li')];
+    const unit = flow.querySelector<SVGElement>('.unit')!;
+    const next = flow.querySelector<HTMLButtonElement>('[data-next]')!;
+    let at = 0;
+    const show = (n: number) => {
+      at = n;
+      unit.style.transform = `translateX(${n * 100}%)`;
+      stops.forEach((stop, i) => {
+        stop.setAttribute('aria-pressed', String(i === n));
+        stop.classList.toggle('past', i < n);
+      });
+      steps.forEach((step, i) => step.classList.toggle('on', i === n));
+      next.textContent = n === steps.length - 1 ? 'Ulangi dari awal' : 'Langkah berikutnya';
+    };
+    stops.forEach((stop, i) => stop.addEventListener('click', () => show(i)));
+    next.addEventListener('click', () => show((at + 1) % steps.length));
+  });
+</script>

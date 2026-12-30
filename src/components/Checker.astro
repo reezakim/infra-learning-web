@@ -1,13 +1,13 @@
 ---
-/** Shows what a health check does: a pulse goes out and has to come back. Unplug one to see it fail. */
-const targets = ['Server', 'Web', 'DNS'];
+/** Shows what NOC Sentinel does: a ping goes out and has to come back. Unplug one to see it fail. */
+const targets = ['Router', 'Switch', 'Server'];
 ---
 
 <div class="checker" data-checker>
   {
     targets.map((name, i) => (
       <div class="probe" style={`--d:${i * -0.7}s`}>
-        <output>Menjawab</output>
+        <output>UP</output>
         <div class="lane" aria-hidden="true">
           <b />
           <b />
@@ -33,7 +33,7 @@ const targets = ['Server', 'Web', 'DNS'];
         const cut = row.classList.toggle('cut');
         button.setAttribute('aria-pressed', String(cut));
         button.querySelector('span')!.textContent = cut ? 'Pasang' : 'Cabut';
-        row.querySelector('output')!.textContent = cut ? 'Tidak menjawab' : 'Menjawab';
+        row.querySelector('output')!.textContent = cut ? 'DOWN' : 'UP';
       }),
     );
   });

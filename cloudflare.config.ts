@@ -3,8 +3,8 @@ import { bindings, defineConfig } from 'cf/config';
 /** ID of the D1 database "catatan". An ID is not a secret: only this account can use it. */
 const DATABASE_ID = '';
 
-/** Until the ID is filled in, the CMS only runs on this computer and the online site says notes can't load. */
-const ready = Boolean(DATABASE_ID) || !process.env.WORKERS_CI;
+/** True in Cloudflare Workers Builds, false on this computer. */
+const online = Boolean(process.env.WORKERS_CI);
 
 export default defineConfig({
   worker: {
@@ -17,14 +17,15 @@ export default defineConfig({
       // Without this, a browser opening these pages gets the 404 page before the Worker is asked.
       runWorkerFirst: ['/admin', '/admin/*', '/learning', '/learning/*', '!/learning/linux/*', '/sitemap-catatan.xml'],
     },
-    env: ready
-      ? {
-          DB: bindings.d1({ id: DATABASE_ID || undefined, name: 'catatan' }),
-          // Values live in the dashboard (Settings > Variables and Secrets), and in .dev.vars on this computer.
-          ACCESS_TEAM: bindings.secret(),
-          ACCESS_AUD: bindings.secret(),
-          ADMIN_EMAIL: bindings.secret(),
-        }
-      : {},
+    env: {
+      ...((DATABASE_ID || !online) && { DB: bindings.d1({ id: DATABASE_ID || undefined, name: 'catatan' }) }),
+      // Online, these three are Secrets in the dashboard (Settings > Variables and Secrets). Declaring them here
+      // too would block the first deploy: the dashboard only accepts Secrets once a Worker with code is live.
+      ...(!online && {
+        ACCESS_TEAM: bindings.secret(),
+        ACCESS_AUD: bindings.secret(),
+        ADMIN_EMAIL: bindings.secret(),
+      }),
+    },
   },
 });

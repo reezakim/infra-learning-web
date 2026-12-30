@@ -1,0 +1,54 @@
+---
+/**
+ * Gold contact pins that open one panel each. All panels are in the HTML;
+ * without JavaScript they simply show as a list.
+ */
+interface Props { id: string; label: string; pins: { text: string; label: string }[] }
+const { id, label, pins } = Astro.props;
+---
+
+<div class="pinset" data-pins>
+  <div class="pins" role="tablist" aria-label={label}>
+    {
+      pins.map((pin, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${i}`}
+          aria-controls={`${id}-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          aria-label={pin.label}
+        >
+          {pin.text}
+        </button>
+      ))
+    }
+  </div>
+  <div class="panels"><slot /></div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pins]').forEach((set) => {
+    const tabs = [...set.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...set.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    const open = (n: number) => {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === n));
+        tab.tabIndex = i === n ? 0 : -1;
+      });
+      panels.forEach((panel, i) => panel.classList.toggle('on', i === n));
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => open(i));
+      tab.addEventListener('keydown', (event) => {
+        const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!move) return;
+        event.preventDefault();
+        const n = (i + move + tabs.length) % tabs.length;
+        open(n);
+        tabs[n].focus();
+      });
+    });
+  });
+</script>

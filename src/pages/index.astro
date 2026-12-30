@@ -1,247 +1,110 @@
 ---
 import { Image } from 'astro:assets';
-import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import heroImage1 from '../assets/hero-image1.webp';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CableGame from '../components/CableGame.astro';
+import Pair from '../components/Pair.astro';
+import Pins from '../components/Pins.astro';
+import photoRack from '../assets/hero-image2.webp';
+import photoCabinet from '../assets/hero-image1.webp';
 
-const latestLabs = (await getCollection('learning'))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 2);
+const notes = (await getCollection('learning')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const note = notes[0];
+const steps = note.data.steps?.items ?? [];
 ---
 
-<BaseLayout
-  title="Reza Hakim Arafah | Infrastructure Engineer"
-  description="Personal portfolio and infrastructure learning lab of Reza Hakim Arafah, exploring Linux, networking, automation, Docker, and infrastructure engineering."
->
-  <main id="home" class="w-full flex flex-col">
-    <!-- Hero Header Spread -->
-    <section class="w-full relative flex flex-col justify-between border-b border-[#E0E0DC] dark:border-[#262626] px-4 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20 min-h-[calc(100vh-4rem)] max-w-full box-border">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start w-full">
-      <div class="lg:col-span-7 flex flex-col items-start justify-between h-full">
-        <div>
-          <div class="inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-semibold tracking-widest text-[#ff3e00] uppercase mb-4 sm:mb-6 border border-[#ff3e00]/30 px-2.5 py-1 bg-[#ff3e00]/5">
-            [00] INFRASTRUCTURE &amp; DEVOPS LAB
-          </div>
-          <h1 class="text-3xl sm:text-5xl lg:text-7xl font-black uppercase tracking-tighter leading-[0.95] text-neutral-900 dark:text-white mb-6 sm:mb-8">
-            REZA HAKIM<br />
-            <span class="text-neutral-400 dark:text-neutral-600 font-light">//</span> ARAFAH
-          </h1>
-          <p class="text-sm sm:text-base lg:text-lg text-neutral-700 dark:text-neutral-300 font-normal leading-relaxed max-w-2xl mb-6 sm:mb-8">
-            Personal portfolio &amp; infrastructure learning lab yang mengeksplorasi <strong class="font-bold text-neutral-900 dark:text-white">manajemen server Linux</strong>, networking, otomasi, Docker, dan arsitektur sistem secara praktis.
+<BaseLayout home>
+  <header class="hero">
+    <div class="in">
+      <h1>Reza Hakim Arafah</h1>
+      <Image
+        class="face"
+        src={photoRack}
+        alt="Reza merapikan kabel di dalam kabinet jaringan"
+        widths={[240, 480, 600]}
+        sizes="(min-width: 800px) 300px, 116px"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="intro">
+        <p class="role">Infrastructure Engineer, mahasiswa Informatika di Bandung.</p>
+        <p>Belajar infrastruktur dari kabelnya dulu, baru ke server.</p>
+        <p class="only-js">Coba: ubah susunan T568A ini jadi T568B dengan menukar dua pasang urat.</p>
+      </div>
+      <CableGame />
+    </div>
+  </header>
+
+  <main id="isi">
+    <Pair color="#ff7d1f" />
+    <section id="tentang">
+      <div class="in">
+        <h2>Dari TKJ ke Informatika</h2>
+        <div class="story">
+          <p>
+            Latar belakang saya Teknik Komputer &amp; Jaringan. Sekarang saya kuliah Informatika dan berbasis di Bandung. Pengalaman praktis di jaringan membawa
+            saya mendalami Linux, arsitektur server, dan otomasi.
           </p>
+          <p>Tujuan saya menjadi infrastructure engineer yang bisa merancang, mengoperasikan, dan mengotomasi sistem yang andal.</p>
+          <p><strong>Yang saya pakai dan pelajari:</strong> Linux, Nginx, TCP/IP, DNS, Bash, Python, Docker, dan VMware.</p>
         </div>
-
-        <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 pt-6 border-t border-[#E0E0DC] dark:border-[#262626] font-mono text-xs">
-          <div class="border border-[#E0E0DC] dark:border-[#262626] p-2.5 sm:p-3 bg-white dark:bg-[#141414]">
-            <span class="text-neutral-400 text-[9px] sm:text-[10px] block uppercase">01. ROLE</span>
-            <span class="font-bold text-[11px] sm:text-xs text-neutral-900 dark:text-neutral-100">INFRA ENGINEER</span>
-          </div>
-          <div class="border border-[#E0E0DC] dark:border-[#262626] p-2.5 sm:p-3 bg-white dark:bg-[#141414]">
-            <span class="text-neutral-400 text-[9px] sm:text-[10px] block uppercase">02. FOCUS</span>
-            <span class="font-bold text-[11px] sm:text-xs text-neutral-900 dark:text-neutral-100">LINUX</span>
-          </div>
-          <div class="border border-[#E0E0DC] dark:border-[#262626] p-2.5 sm:p-3 bg-white dark:bg-[#141414]">
-            <span class="text-neutral-400 text-[9px] sm:text-[10px] block uppercase">03. CONTAINER</span>
-            <span class="font-bold text-[11px] sm:text-xs text-neutral-900 dark:text-neutral-100">DOCKER</span>
-          </div>
-          <div class="border border-[#E0E0DC] dark:border-[#262626] p-2.5 sm:p-3 bg-white dark:bg-[#141414]">
-            <span class="text-neutral-400 text-[9px] sm:text-[10px] block uppercase">04. SCRIPTING</span>
-            <span class="font-bold text-[11px] sm:text-xs text-neutral-900 dark:text-neutral-100">BASH / PYTHON</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Profile -->
-      <div class="lg:col-span-5 flex flex-col gap-4">
-        <!-- Quick Profile Card with Picture -->
-        <div class="border border-[#E0E0DC] dark:border-[#262626] bg-white dark:bg-[#141414] p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
-          <figure class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 border border-[#E0E0DC] dark:border-[#262626] overflow-hidden">
-            <Image
-              src={heroImage1}
-              alt="Reza Hakim Arafah"
-              widths={[160]}
-              sizes="(min-width: 640px) 80px, 64px"
-              loading="eager"
-              class="w-full h-full object-cover grayscale contrast-125"
-            />
-          </figure>
-          <div class="flex flex-col">
-            <span class="font-mono text-[9px] sm:text-[10px] text-neutral-400 uppercase tracking-wider">OPERATOR PROFILE</span>
-            <h2 class="text-xs sm:text-sm font-bold text-neutral-900 dark:text-neutral-100 uppercase">Reza Hakim Arafah</h2>
-            <p class="font-mono text-[10px] sm:text-[11px] text-neutral-500">Student &amp; Network Engineer · Bandung, ID</p>
-          </div>
-        </div>
-      </div>
+        <Image
+          class="photo"
+          src={photoCabinet}
+          alt="Reza memeriksa kabinet jaringan di dinding, memakai seragam Computer Network Engineering"
+          widths={[360, 600]}
+          sizes="(min-width: 800px) 420px, calc(100vw - 36px)"
+          loading="lazy"
+        />
+        <ul class="ways">
+          <li><h3>Paham dasarnya dulu</h3><p>Saya cari tahu cara sistem bekerja di tingkat bawah sebelum mengandalkan tools.</p></li>
+          <li><h3>Pecah masalahnya</h3><p>Masalah saya bagi jadi bagian kecil, cari akarnya, lalu uji solusinya bertahap.</p></li>
+          <li><h3>Catat semuanya</h3><p>Proses dan temuan saya dokumentasikan supaya bisa diulang tanpa mulai dari nol.</p></li>
+        </ul>
       </div>
     </section>
 
-    <!-- About & Engineering Principles Section -->
-    <section id="about" class="border-b border-[#E0E0DC] dark:border-[#262626] px-4 sm:px-8 lg:px-12 py-10 sm:py-16 bg-white dark:bg-[#141414]">
-      <div class="mb-8 sm:mb-12">
-        <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[01] ENGINEERING METHODOLOGY</span>
-        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-900 dark:text-white mb-2 sm:mb-3">Background &amp; How I Work</h2>
-        <p class="text-neutral-600 dark:text-neutral-400 text-xs sm:text-sm max-w-2xl leading-relaxed">
-          Berlatar belakang Teknik Komputer &amp; Jaringan (TKJ) dan sedang melanjutkan studi Informatika, dengan fokus mendalami Linux, arsitektur server, otomasi, dan infrastructure engineering.
+    <Pair color="#0c6b3d" />
+    <section id="lab">
+      <div class="in">
+        <h2>Lab: {note.data.title.toLowerCase()}</h2>
+        <p>{note.data.description}</p>
+        <Pins id="lab" label="Langkah lab" pins={steps.map((step, i) => ({ text: String(i + 1), label: `Langkah ${i + 1}, ${step.title}` }))}>
+          {
+            steps.map((step, i) => (
+              <div class:list={['panel', { on: i === 0 }]} role="tabpanel" id={`lab-panel-${i}`} aria-labelledby={`lab-tab-${i}`}>
+                <h3>{step.title}</h3>
+                <p>{step.why}</p>
+                <pre><code>{step.code}</code></pre>
+              </div>
+            ))
+          }
+        </Pins>
+        <p class="links">
+          <a href={`/learning/${note.id}/`}>Baca catatan lengkapnya</a>
+          <a href="/learning/">Semua catatan belajar</a>
         </p>
       </div>
+    </section>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-        <!-- Principle 1 -->
-        <div class="border border-[#E0E0DC] dark:border-[#262626] p-5 sm:p-6 bg-[#F7F7F5] dark:bg-[#0D0D0D] flex flex-col justify-between">
-          <div>
-            <div class="flex justify-between items-center font-mono text-[11px] text-neutral-400 mb-4 pb-2 border-b border-[#E0E0DC] dark:border-[#262626]">
-              <span>PRINCIPLE // 01</span>
-              <span>UNDER_THE_HOOD</span>
-            </div>
-            <h3 class="text-base sm:text-lg font-bold text-neutral-900 dark:text-white uppercase mb-2">Understand Fundamentals</h3>
-            <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Saya lebih suka memahami bagaimana sebuah sistem bekerja di tingkat bawah sebelum mengandalkan tools atau otomasi serba instan.
-            </p>
-          </div>
-          <div class="mt-6 pt-2 font-mono text-[10px] text-[#ff3e00] uppercase tracking-wider">
-            TAG: #FIRST_PRINCIPLES
-          </div>
-        </div>
-
-        <!-- Principle 2 -->
-        <div class="border border-[#E0E0DC] dark:border-[#262626] p-5 sm:p-6 bg-[#F7F7F5] dark:bg-[#0D0D0D] flex flex-col justify-between">
-          <div>
-            <div class="flex justify-between items-center font-mono text-[11px] text-neutral-400 mb-4 pb-2 border-b border-[#E0E0DC] dark:border-[#262626]">
-              <span>PRINCIPLE // 02</span>
-              <span>DIAGNOSTICS</span>
-            </div>
-            <h3 class="text-base sm:text-lg font-bold text-neutral-900 dark:text-white uppercase mb-2">Structured Troubleshooting</h3>
-            <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Saya memecah masalah menjadi bagian-bagian kecil, mendiagnosis akar masalahnya, lalu menguji solusinya secara bertahap.
-            </p>
-          </div>
-          <div class="mt-6 pt-2 font-mono text-[10px] text-[#ff3e00] uppercase tracking-wider">
-            TAG: #ISOLATE_AND_VERIFY
-          </div>
-        </div>
-
-        <!-- Principle 3 -->
-        <div class="border border-[#E0E0DC] dark:border-[#262626] p-5 sm:p-6 bg-[#F7F7F5] dark:bg-[#0D0D0D] flex flex-col justify-between">
-          <div>
-            <div class="flex justify-between items-center font-mono text-[11px] text-neutral-400 mb-4 pb-2 border-b border-[#E0E0DC] dark:border-[#262626]">
-              <span>PRINCIPLE // 03</span>
-              <span>REPRODUCIBILITY</span>
-            </div>
-            <h3 class="text-base sm:text-lg font-bold text-neutral-900 dark:text-white uppercase mb-2">Living Documentation</h3>
-            <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Mendokumentasikan proses dan temuan agar di kemudian hari pekerjaan dapat direplikasi tanpa mengulang dari nol.
-            </p>
-          </div>
-          <div class="mt-6 pt-2 font-mono text-[10px] text-[#ff3e00] uppercase tracking-wider">
-            TAG: #DOCUMENT_EVERYTHING
-          </div>
-        </div>
+    <Pair color="#1a4fc0" />
+    <section id="proyek">
+      <div class="in">
+        <h2>Healthcheck</h2>
+        <p>Perkakas untuk memantau dan memvalidasi kesehatan server serta layanan secara otomatis.</p>
+        <p><strong>Status: masih dikembangkan.</strong> Catatan proses dan kodenya akan tampil di sini.</p>
       </div>
     </section>
 
-    <!-- Tech Stack Matrix -->
-    <section class="border-b border-[#E0E0DC] dark:border-[#262626] px-4 sm:px-8 lg:px-12 py-10 sm:py-16 bg-[#F7F7F5] dark:bg-[#0D0D0D]">
-      <div class="mb-8">
-        <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[02] TECH STACK MATRIX</span>
-        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-900 dark:text-white">Core Competencies &amp; Tooling</h2>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <!-- Linux -->
-        <div class="border border-[#E0E0DC] dark:border-[#262626] bg-white dark:bg-[#141414] p-5 sm:p-6">
-          <div class="font-mono text-xs text-neutral-400 mb-3 pb-2 border-b border-[#E0E0DC] dark:border-[#262626] flex justify-between">
-            <span>DOMAIN: 01</span>
-            <span class="text-neutral-900 dark:text-white font-bold">LINUX</span>
-          </div>
-          <h4 class="font-bold text-sm uppercase text-neutral-900 dark:text-white mb-2">Linux Administration</h4>
-          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">Linux foundation, web server Nginx, dan server hardening.</p>
-          <div class="flex flex-wrap gap-1 font-mono text-[10px]">
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">LINUX</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">NGINX</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">HARDENING</span>
-          </div>
-        </div>
-
-        <!-- Networking -->
-        <div class="border border-[#E0E0DC] dark:border-[#262626] bg-white dark:bg-[#141414] p-5 sm:p-6">
-          <div class="font-mono text-xs text-neutral-400 mb-3 pb-2 border-b border-[#E0E0DC] dark:border-[#262626] flex justify-between">
-            <span>DOMAIN: 02</span>
-            <span class="text-neutral-900 dark:text-white font-bold">NETWORKING</span>
-          </div>
-          <h4 class="font-bold text-sm uppercase text-neutral-900 dark:text-white mb-2">Network Architecture</h4>
-          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">TCP/IP stack, arsitektur DNS, routing, dan net-tools.</p>
-          <div class="flex flex-wrap gap-1 font-mono text-[10px]">
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">TCP/IP</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">DNS</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">ROUTING</span>
-          </div>
-        </div>
-
-        <!-- Containerization -->
-        <div class="border border-[#E0E0DC] dark:border-[#262626] bg-white dark:bg-[#141414] p-5 sm:p-6">
-          <div class="font-mono text-xs text-neutral-400 mb-3 pb-2 border-b border-[#E0E0DC] dark:border-[#262626] flex justify-between">
-            <span>DOMAIN: 03</span>
-            <span class="text-neutral-900 dark:text-white font-bold">CONTAINERS</span>
-          </div>
-          <h4 class="font-bold text-sm uppercase text-neutral-900 dark:text-white mb-2">Docker &amp; Virtualization</h4>
-          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">Docker containers, Docker Compose, dan VMware hypervisor.</p>
-          <div class="flex flex-wrap gap-1 font-mono text-[10px]">
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">DOCKER</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">COMPOSE</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">VMWARE</span>
-          </div>
-        </div>
-
-        <!-- Automation -->
-        <div class="border border-[#E0E0DC] dark:border-[#262626] bg-white dark:bg-[#141414] p-5 sm:p-6">
-          <div class="font-mono text-xs text-neutral-400 mb-3 pb-2 border-b border-[#E0E0DC] dark:border-[#262626] flex justify-between">
-            <span>DOMAIN: 04</span>
-            <span class="text-neutral-900 dark:text-white font-bold">AUTOMATION</span>
-          </div>
-          <h4 class="font-bold text-sm uppercase text-neutral-900 dark:text-white mb-2">Scripting &amp; Monitoring</h4>
-          <p class="text-xs text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">Bash shell scripting, otomasi Python, dan system monitoring.</p>
-          <div class="flex flex-wrap gap-1 font-mono text-[10px]">
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">BASH</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">PYTHON</span>
-            <span class="px-2 py-0.5 border border-[#E0E0DC] dark:border-[#262626] bg-[#F7F7F5] dark:bg-[#0D0D0D]">MONITORING</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Learning Lab & Projects Section -->
-    <section class="px-4 sm:px-8 lg:px-12 py-10 sm:py-16 bg-white dark:bg-[#141414]">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-        <div>
-          <span class="font-mono text-[11px] text-[#ff3e00] font-semibold tracking-widest uppercase block mb-1">[03] DOCUMENTATION LABS</span>
-          <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-900 dark:text-white">Hands-on Infrastructure Guides</h2>
-        </div>
-        <a href="/learning/" class="font-mono text-xs uppercase tracking-widest text-[#ff3e00] hover:underline flex items-center gap-1 font-bold">
-          VIEW ALL LABS →
-        </a>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        {latestLabs.map((lab) => (
-        <a href={`/learning/${lab.id}/`} class="border border-[#E0E0DC] dark:border-[#262626] p-5 sm:p-6 bg-[#F7F7F5] dark:bg-[#0D0D0D] hover:border-neutral-900 dark:hover:border-white transition-colors flex flex-col justify-between group">
-          <div>
-            <div class="flex justify-between items-center font-mono text-[11px] text-neutral-400 mb-4 pb-2 border-b border-[#E0E0DC] dark:border-[#262626]">
-              <span class="text-[#ff3e00] font-bold">TOPIC: {lab.data.category.toUpperCase()}</span>
-            </div>
-            <h3 class="text-lg sm:text-xl font-bold uppercase text-neutral-900 dark:text-white mb-2 group-hover:text-[#ff3e00] transition-colors leading-snug">
-              {lab.data.title}
-            </h3>
-            <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed mb-4">
-              {lab.data.description}
-            </p>
-          </div>
-          <div class="flex justify-between items-center font-mono text-[11px] text-neutral-500 pt-4 border-t border-[#E0E0DC] dark:border-[#262626]">
-            <span>DATE: {lab.data.pubDate.toISOString().slice(0, 10)}</span>
-            <span class="font-bold text-neutral-900 dark:text-white">READ LAB GUIDE →</span>
-          </div>
-        </a>
-        ))}
-
+    <Pair color="#69391d" />
+    <section id="kontak">
+      <div class="in">
+        <h2>Sambungkan ke saya</h2>
+        <ul class="go">
+          <li><a href="https://github.com/reezakim" rel="me">GitHub <span>reezakim</span></a></li>
+          <li><a href="https://linkedin.com/in/rezahakim" rel="me">LinkedIn <span>rezahakim</span></a></li>
+          <li><a href="https://instagram.com/reezakim" rel="me">Instagram <span>reezakim</span></a></li>
+        </ul>
       </div>
     </section>
   </main>

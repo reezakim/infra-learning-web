@@ -1,0 +1,7 @@
+---
+interface Props { filled: boolean[] }
+const { filled } = Astro.props;
+---
+
+<div class="meter" aria-hidden="true">{filled.map((on) => <i class:list={{ f: on }} />)}</div>
+<p class="st">{filled.filter(Boolean).length} dari {filled.length} bagian terisi</p>

@@ -1,0 +1,22 @@
+---
+/** Sort eight wires from T568A to T568B. Decorative extra: it never locks content. */
+---
+
+<div class="game">
+  <div id="stage">
+    <div id="rig">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <div id="plug" aria-hidden="true"></div>
+      <div id="ends" role="group" aria-label="Delapan urat kabel. Geser, pakai panah kiri dan kanan, atau pilih dua untuk menukar."></div>
+    </div>
+  </div>
+  <div id="tray">
+    <p id="msg" role="status"></p>
+    <button class="btn" id="auto" type="button">Urutkan otomatis</button>
+    <button class="btn line" id="mix" type="button">Acak lagi</button>
+  </div>
+</div>
+
+<script>
+  import '../scripts/cable-game';
+</script>

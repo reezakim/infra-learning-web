@@ -1,0 +1,26 @@
+---
+/** Twisted pair that separates two sections; `color` is the colour of the section below it. */
+interface Props { color: string }
+const { color } = Astro.props;
+
+const wave = (phase: 1 | -1) => {
+  let d = '';
+  for (let x = 0; x <= 3200; x += 100) {
+    const y = 33 + phase * 22 * ((x / 100) % 2 ? 1 : -1);
+    d += x ? `S${x - 50} ${y} ${x} ${y}` : `M0 ${y}`;
+  }
+  return d;
+};
+const front = wave(-1);
+const back = wave(1);
+---
+
+<div class="pair" aria-hidden="true">
+  <svg viewBox="0 0 3200 66" fill="none">
+    <path d={back} stroke="#2a0f1c" stroke-width="22" />
+    <path d={back} stroke="#fff" stroke-width="17" />
+    <path d={back} stroke={color} stroke-width="17" stroke-dasharray="14 18" />
+    <path d={front} stroke="#2a0f1c" stroke-width="22" />
+    <path d={front} stroke={color} stroke-width="17" />
+  </svg>
+</div>
